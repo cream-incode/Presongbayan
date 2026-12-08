@@ -2,8 +2,13 @@ import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { Menu, LogOut, User, ChevronDown } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
-import { navItemsFor, accountTypeLabel, EXPLORE_LINKS, ACCOUNT_LINKS } from "@/lib/nav";
-import { Button } from "@/components/ui/button";
+import {
+	navItemsFor,
+	accountTypeLabel,
+	displayName,
+	EXPLORE_LINKS,
+	ACCOUNT_LINKS,
+} from "@/lib/nav";import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import {
   DropdownMenu,
@@ -41,36 +46,46 @@ export function Brand({ inverse = false }) {
 }
 
 function UserMenu({ user }) {
-  const { logout } = useAuth();
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger className="flex items-center gap-2 rounded-full border border-border bg-card py-1 pl-1 pr-3 text-sm font-medium shadow-sm outline-none transition hover:border-emerald-600/40 focus-visible:ring-2 focus-visible:ring-ring">
-        <span className="grid h-7 w-7 place-items-center rounded-full bg-secondary text-xs font-bold text-primary">
-          {(user.fullName || user.email || "U").slice(0, 1).toUpperCase()}
-        </span>
-        <span className="hidden max-w-[9rem] truncate sm:block">{user.fullName?.split(" ")[0] || "Account"}</span>
-        <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56">
-        <DropdownMenuLabel className="font-normal">
-          <span className="block truncate text-sm font-semibold">{user.fullName || "PresyongBayan user"}</span>
-          <span className="block truncate text-xs text-muted-foreground">{accountTypeLabel(user)} account</span>
-        </DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        {ACCOUNT_LINKS.map((item) => (
-          <DropdownMenuItem key={item.to} asChild>
-            <Link to={item.to} className="cursor-pointer">
-              {item.to === "/profile" ? <User className="mr-2 h-4 w-4" /> : null}
-              {item.label}
-            </Link>
-          </DropdownMenuItem>
-        ))}
-        <DropdownMenuItem onSelect={() => logout()} className="cursor-pointer text-destructive focus:text-destructive">
-          <LogOut className="mr-2 h-4 w-4" /> Sign out
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
+	const { logout } = useAuth();
+	const name = displayName(user); // one place that decides the name
+	return (
+		<DropdownMenu>
+			<DropdownMenuTrigger className="flex items-center gap-2 rounded-full border border-border bg-card py-1 pl-1 pr-3 text-sm font-medium shadow-sm outline-none transition hover:border-emerald-600/40 focus-visible:ring-2 focus-visible:ring-ring">
+				<span className="grid h-7 w-7 place-items-center rounded-full bg-secondary text-xs font-bold text-primary">
+					{name.slice(0, 1).toUpperCase()}
+				</span>
+				<span className="hidden max-w-[9rem] truncate sm:block">
+					{name.split(" ")[0]}
+				</span>
+				<ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
+			</DropdownMenuTrigger>
+			<DropdownMenuContent align="end" className="w-56">
+				<DropdownMenuLabel className="font-normal">
+					<span className="block truncate text-sm font-semibold">{name}</span>
+					<span className="block truncate text-xs text-muted-foreground">
+						{accountTypeLabel(user)} account
+					</span>
+				</DropdownMenuLabel>
+				<DropdownMenuSeparator />
+				{ACCOUNT_LINKS.map((item) => (
+					<DropdownMenuItem key={item.to} asChild>
+						<Link to={item.to} className="cursor-pointer">
+							{item.to === "/profile" ? (
+								<User className="mr-2 h-4 w-4" />
+							) : null}
+							{item.label}
+						</Link>
+					</DropdownMenuItem>
+				))}
+				<DropdownMenuItem
+					onSelect={() => logout()}
+					className="cursor-pointer text-destructive focus:text-destructive"
+				>
+					<LogOut className="mr-2 h-4 w-4" /> Sign out
+				</DropdownMenuItem>
+			</DropdownMenuContent>
+		</DropdownMenu>
+	);
 }
 
 export default function SiteHeader() {
