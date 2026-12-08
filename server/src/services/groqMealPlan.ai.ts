@@ -9,16 +9,19 @@ export class GroqMealPlanAi implements IMealPlanAi {
 				Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
 			},
 			body: JSON.stringify({
-				model: process.env.GROQ_MODEL ?? "openai/gpt-oss-120b",
-				messages: [
-					{
-						role: "system",
-						content: "You are a meal planner. Reply with valid JSON only.",
-					},
-					{ role: "user", content: prompt },
-				],
-				temperature: 0.4,
-				response_format: { type: "json_object" }, // forces valid JSON back
+	model: process.env.GROQ_MODEL ?? "openai/gpt-oss-120b",
+	messages: [
+		{
+			role: "system",
+			content: "You are a meal planner. Reply with valid JSON only.",
+		},
+		{ role: "user", content: prompt },
+	],
+	temperature: 0.2,
+	reasoning_effort: "low", // spend less on thinking
+	max_completion_tokens: 4000, // leave room for the JSON
+	response_format: { type: "json_object" },
+}),
 			}),
 		});
 
