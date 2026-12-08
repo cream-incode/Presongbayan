@@ -1,5 +1,8 @@
-import { IMealPlanAi, MealPlanRequest } from "../types/mealPlan.types";
-
+import {
+	AiMealPlan,
+	IMealPlanAi,
+	MealPlanRequest,
+} from "../types/mealPlan.types";
 interface CatalogItem {
 	id: number;
 	name: string;
@@ -40,24 +43,44 @@ RULES:
 PRODUCTS (id | name | unit | price):
 ${catalog.map((c) => `${c.id} | ${c.name} | ${c.unit} | ${c.price}`).join("\n")}`;
 
-		const plan = await this.ai.generate(prompt);
+				let best = this.price(await this.ai.generate(prompt), byId);
 
-		let total = 0;
+		if (best.total > req.budget) {
+			try {
+				const retry = this.price(
+					await this.ai.generate(
+						`${prompt}\n\nYour last plan cost PHP ${best.total}, over the PHP ${req.budget} budget. Make a cheaper plan with cheaper products or smaller quantities. Aim for PHP ${round(req.budget * 0.9)} or less.`,
+					),
+					byId,
+				);
+				if (retry.meals.length > 0 && retry.total < best.total) best = retry;
+			} catch (error) {
+				console.error("Budget retry failed:", error); // keep the first plan
+			}
+		}
+
+		return {
+			...best,
+			budget: req.budget,
+			withinBudget: best.total <= req.budget,
+		};
+	}
+
+	// turns the AI reply into meals priced from your catalog
+	private price(plan: AiMealPlan, byId: Map<number, CatalogItem>) {
 		const meals = (plan.meals ?? []).map((m) => {
 			const ingredients = (m.ingredients ?? [])
-				.filter((i) => byId.has(Number(i.productId)) && Number(i.quantity) > 0) // drops anything the AI made up
+				.filter((i) => byId.has(Number(i.productId)) && Number(i.quantity) > 0)
 				.map((i) => {
 					const p = byId.get(Number(i.productId))!;
 					const quantity = Number(i.quantity);
-					const cost = round(p.price * quantity);
-					total += cost;
 					return {
 						productId: p.id,
 						name: p.name,
 						unit: p.unit,
 						unitPrice: p.price,
 						quantity,
-						cost,
+						cost: round(p.price * quantity),
 					};
 				});
 			return {
@@ -71,12 +94,7 @@ ${catalog.map((c) => `${c.id} | ${c.name} | ${c.unit} | ${c.price}`).join("\n")}
 			};
 		});
 
-		total = round(total);
-		return {
-			meals,
-			total,
-			budget: req.budget,
-			withinBudget: total <= req.budget,
-		};
+		return { meals, total: round(meals.reduce((s, m) => s + m.cost, 0)) };
 	}
 }
+
