@@ -58,7 +58,19 @@ ${catalog.map((c) => `${c.id} | ${c.name} | ${c.unit} | ${c.price}`).join("\n")}
 				console.error("Budget retry failed:", error); // keep the first plan
 			}
 		}
+// slightly over budget: shrink portions (by about 21% at most)
+			if (best.total > req.budget && req.budget / best.total >= 0.8) {
+				const factor = (req.budget * 0.99) / best.total;
 
+				for (const meal of best.meals) {
+					for (const i of meal.ingredients) {
+						i.quantity = Math.floor(i.quantity * factor * 100) / 100;
+						i.cost = round(i.unitPrice * i.quantity);
+					}
+					meal.cost = round(meal.ingredients.reduce((s, i) => s + i.cost, 0));
+				}
+				best.total = round(best.meals.reduce((s, m) => s + m.cost, 0));
+			}
 		return {
 			...best,
 			budget: req.budget,
