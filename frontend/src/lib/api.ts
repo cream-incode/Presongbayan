@@ -1,6 +1,6 @@
 // base url comes from .env so we can change it later without touching code. the fallback is just for local dev.
-const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:5000/api";
-
+// same var apiRequest uses, so every file points at the same place. it already ends in /api on render.
+const API_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:5000/api";
 // we keep the jwt in localStorage so the user stays logged in after a refresh. the key name is just a label we made up.
 const TOKEN_KEY = "token";
 
