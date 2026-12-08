@@ -31,6 +31,7 @@ export function createMealPlanController(service: MealPlanService) {
 				});
 				res.json({ plan });
 			} catch (error) {
+					console.error("Meal plan failed:", error);
 				sendError(res, error, "Could not create a meal plan.");
 			}
 		},
