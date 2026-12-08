@@ -9,7 +9,7 @@ export class GroqMealPlanAi implements IMealPlanAi {
 				Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
 			},
 			body: JSON.stringify({
-				model: process.env.GROQ_MODEL ?? "llama-3.3-70b-versatile",
+				model: process.env.GROQ_MODEL ?? "openai/gpt-oss-120b",
 				messages: [
 					{
 						role: "system",
@@ -26,7 +26,9 @@ export class GroqMealPlanAi implements IMealPlanAi {
 			throw new Error(
 				"The AI is busy right now. Please try again in a minute.",
 			);
-		if (!res.ok) throw new Error(`AI request failed (${res.status}).`);
+		if (!res.ok) 
+				console.error("Groq said:", await res.text());
+			throw new Error(`AI request failed (${res.status}).`);
 
 		const data = await res.json();
 		const text = data.choices?.[0]?.message?.content ?? "{}";
