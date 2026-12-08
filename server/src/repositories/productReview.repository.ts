@@ -51,9 +51,10 @@ export class MySqlProductReviewRepository
 	): Promise<boolean> {
 		const [result] = await db.query<ResultSetHeader>( // updates return a ResultSetHeader with affectedRows.
 			`UPDATE product
-       SET approval_status = ?, reviewed_by_admin_id = ?, reviewed_at = NOW()
+       SET approval_status = ?, reviewed_by_admin_id = ?, reviewed_at = NOW(),
+           price_updated_at = IF(? = 'approved', NOW(), price_updated_at)
        WHERE id = ? AND approval_status = 'pending'`, // the approval_status = 'pending' check means a product can only be decided once, even if two admins click at the same time. it's one statement so we don't need a transaction.
-			[decision, adminId, id], // the decision, which admin made it, and which product.
+			[decision, adminId, decision, id], // the decision, which admin made it, the decision again for the IF, and which product. the order matches the ?s from top to bottom.
 		);
 		return result.affectedRows > 0; // true if a row changed. false means a wrong id or it was already reviewed.
 	}

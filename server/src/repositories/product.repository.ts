@@ -13,7 +13,7 @@ export class MySqlProductRepository implements IProductReader, IProductWriter {
 	async findByVendor(vendorId: number): Promise<Product[]> {
 		const [rows] = await db.query<RowDataPacket[]>( // runs the select.
 			`SELECT p.id, p.stall_id, p.category_id, p.product_name, p.brand,
-              p.package_size, p.unit, p.current_price, p.is_available, p.approval_status, p.last_updated
+              p.package_size, p.unit, p.current_price, p.is_available, p.approval_status, p.review_note, p.last_updated
        FROM product p
        JOIN stall s ON p.stall_id = s.id
        WHERE s.vendor_id = ?`, // the JOIN connects each product to its stall, and WHERE s.vendor_id keeps only this vendor's products. that's how ownership works with no vendor_id on PRODUCT.
@@ -32,6 +32,7 @@ export class MySqlProductRepository implements IProductReader, IProductWriter {
 			currentPrice: Number(row.current_price), // same DECIMAL-to-number conversion for the price.
 			isAvailable: Boolean(row.is_available), // MySQL stores booleans as 0 or 1. Boolean() turns that into true or false.
 			approvalStatus: row.approval_status, // the review status. the vendor sees it so they know if the admin approved the product yet.
+			reviewNote: row.review_note ?? null, // the admin's note, or null.
 			lastUpdated: row.last_updated, // the datetime stays as it is.
 		}));
 	}
@@ -67,7 +68,9 @@ export class MySqlProductRepository implements IProductReader, IProductWriter {
 			`UPDATE product p
        JOIN stall s ON p.stall_id = s.id
        SET p.category_id = ?, p.product_name = ?, p.brand = ?, p.package_size = ?,
-           p.unit = ?, p.is_available = ?, p.last_updated = NOW()
+           p.unit = ?, p.is_available = ?, p.last_updated = NOW(),
+           p.review_note = IF(p.approval_status = 'needs_update', NULL, p.review_note),
+           p.approval_status = IF(p.approval_status = 'needs_update', 'pending', p.approval_status)
        WHERE p.id = ? AND s.vendor_id = ?`, // the JOIN lets us check the owner in the same query. current_price isn't in the SET list, so this can't change prices.
 			[
 				input.categoryId, // new category.

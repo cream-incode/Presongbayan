@@ -4,7 +4,7 @@ export type ApprovalStatus = "pending" | "approved" | "rejected";
 // shape of a vendor we send to the frontend. notice there's no password_hash here, we never want that leaving the server.
 export interface Vendor {
 	id: number; // primary key of the vendor row. we use it to know which vendor the admin clicked.
-	fullName: string; // camelCase version of full_name so the frontend stays consistent. the repository does the renaming.
+	full_name: string; // camelCase version of full_name so the frontend stays consistent. the repository does the renaming.
 	email: string; // vendor's login email. admin sees it so they can tell vendors apart.
 	approvalStatus: ApprovalStatus; // pending / approved / rejected. this is the thing the admin is changing.
 }

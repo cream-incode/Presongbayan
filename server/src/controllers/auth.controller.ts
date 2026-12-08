@@ -64,7 +64,7 @@ export async function login(req: Request, res: Response) {
 				token,
 				user: {
 					id: account.id,
-					fullName: account.full_name,
+					full_name: account.full_name,
 					email: account.email,
 					role,
 				},
@@ -103,7 +103,7 @@ export async function me(req: Request, res: Response) {
 		return res.json({
 			user: {
 				id: account.id,
-				fullName: account.full_name,
+				full_name: account.full_name,
 				email: account.email,
 				role,
 				...(role === "vendor" && { approvalStatus: account.approval_status }),

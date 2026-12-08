@@ -8,6 +8,8 @@ import vendorStoreRoutes from './routes/vendorStore.routes' // stall and product
 import productReviewRoutes from './routes/productReview.routes' // the admin's product review endpoints.
 import catalogRoutes from './routes/catalog.routes' // the customer-facing product list.
 import priceUpdateRoutes from './routes/priceUpdate.routes' // the vendor and admin price endpoints.
+import submissionRoutes from './routes/submission.routes' // the admin's combined review queue.
+import mealPlanRoutes from "./routes/mealPlan.routes";
 
 dotenv.config();
 const app = express();
@@ -20,7 +22,8 @@ app.use('/api/vendor-store', vendorStoreRoutes) // vendor manages their stalls a
 app.use('/api/product-reviews', productReviewRoutes) // admin only. the role check is inside the routes file.
 app.use('/api/catalog', catalogRoutes) // public and read-only. there's no login check inside.
 app.use('/api/price-updates', priceUpdateRoutes) // vendor and admin price endpoints.
-
+app.use('/api/admin/submissions', submissionRoutes) // admin only.
+app.use("/api/meal-plans", mealPlanRoutes);
 app.get("/api/health", async (_req, res) => {
 	const [rows] = await db.query("SELECT 1 AS ok");
 	res.json({ status: "running", db: rows });

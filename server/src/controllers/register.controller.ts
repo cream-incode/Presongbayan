@@ -6,10 +6,10 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function register(req: Request, res: Response) {
 	try {
-		const { fullName, email, password, role } = req.body;
+		const { full_name, email, password, role } = req.body;
 
 		// basic validation (confirmPassword is checked on the frontend only)
-		if (!fullName || !email || !password || !role) {
+		if (!full_name || !email || !password || !role) {
 			return res.status(400).json({ message: "All fields are required." });
 		}
 		if (!EMAIL_REGEX.test(email)) {
@@ -40,7 +40,7 @@ export async function register(req: Request, res: Response) {
 		}
 
 		const passwordHash = await bcrypt.hash(password, 10);
-		const name = String(fullName).trim();
+		const name = String(full_name).trim();
 
 		if (role === "vendor") {
 			// vendors start as pending until an admin approves them

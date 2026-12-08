@@ -58,6 +58,7 @@ CREATE TABLE IF NOT EXISTS product (
   package_size  DECIMAL(10,2) NOT NULL,
   unit          VARCHAR(30) NOT NULL,
   current_price DECIMAL(10,2) NOT NULL,
+  price_updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   is_available  BOOLEAN NOT NULL DEFAULT TRUE,
   approval_status      ENUM('pending', 'approved', 'rejected') NOT NULL DEFAULT 'pending', -- new products wait for the admin.
   reviewed_by_admin_id INT UNSIGNED NULL, -- which admin decided, NULL until then.
@@ -94,3 +95,25 @@ CREATE TABLE IF NOT EXISTS product_update (
   CONSTRAINT fk_pupdate_vendor FOREIGN KEY (submitted_by_vendor_id) REFERENCES vendor(id), -- same, keeps the history.
   CONSTRAINT fk_pupdate_admin FOREIGN KEY (reviewed_by_admin_id) REFERENCES admin(id) ON DELETE SET NULL -- if an admin account is deleted the submission stays and this becomes NULL.
 ) ENGINE=InnoDB; -- InnoDB is needed for foreign keys and for the transaction we use when approving.
+
+
+
+-- run this once in phpMyAdmin's SQL tab, after your product and product_update tables exist.
+
+USE presyongbayan; -- picks your db. skip it if you're already inside presyongbayan.
+
+-- 1) the real "price last confirmed" date. last_updated also changes when a vendor toggles is_available, so it can't be used to decide if a price is outdated.
+ALTER TABLE product
+  ADD COLUMN price_updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP; -- starts as "now" for every existing product. from here on the server sets it when a product or a price update is approved.
+-- for a fresh install, just add that same line inside your CREATE TABLE product instead of running the ALTER.
+
+-- 2) make the categories match the chips on your Compare Prices page. each UPDATE does nothing if the old name isn't in your table.
+UPDATE product_category SET category_name = 'Rice & grains' WHERE category_name = 'Rice and Grains'; -- renames the old seed to the chip's wording.
+UPDATE product_category SET category_name = 'Meat' WHERE category_name = 'Meat and Poultry'; -- the page has separate Meat and Poultry chips.
+UPDATE product_category SET category_name = 'Fish & seafood' WHERE category_name = 'Fish and Seafood'; -- same rename idea.
+UPDATE product_category SET category_name = 'Poultry' WHERE category_name = 'Eggs and Dairy'; -- the page has no dairy chip, so eggs go under Poultry. change this if your team files eggs somewhere else.
+
+INSERT IGNORE INTO product_category (category_name) VALUES -- IGNORE skips a name that already exists, since category_name is UNIQUE. so it's safe to run more than once.
+  ('Poultry'), -- in case you never had the eggs row.
+  ('Pantry & condiments'), -- the chip that had no matching category.
+  ('Vegetables'); -- already in the seeds, so this is skipped. it's only here in case it was deleted.

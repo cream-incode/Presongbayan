@@ -19,7 +19,7 @@ export class MySqlVendorRepository implements IVendorReader, IVendorWriter {
 		return rows.map((row) => ({
 			// turns raw db rows into Vendor objects. this is where snake_case becomes camelCase.
 			id: row.id, // same name in both places so just copy it over.
-			fullName: row.full_name, // db column is full_name but the frontend wants fullName.
+			full_name: row.full_name, // db column is full_name but the frontend wants full_name.
 			email: row.email, // no rename needed here.
 			approvalStatus: row.approval_status, // same idea, approval_status becomes approvalStatus.
 		}));

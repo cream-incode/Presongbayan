@@ -11,7 +11,8 @@ export interface Product {
 	unit: string; // unit, like kg or piece. it goes together with packageSize.
 	currentPrice: number; // current_price, the live price shown to customers.
 	isAvailable: boolean; // is_available, true means in stock. the vendor can flip it.
-	approvalStatus: ApprovalStatus; // pending, approved or rejected. new products start as pending until an admin reviews them.
+	approvalStatus: ApprovalStatus | "needs_update"; // pending, approved, rejected or needs_update. new products start as pending until an admin reviews them.
+	reviewNote: string | null; // the admin's note when they asked for a correction. null otherwise.
 	lastUpdated: string; // last_updated, when the row last changed. the db sets it with NOW().
 }
 
