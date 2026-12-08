@@ -1,0 +1,19 @@
+import { cn } from "@/lib/utils";
+import { reliabilityOf } from "@/lib/reliability";
+
+export default function ReliabilityBadge({ status, className = "", showDot = true }) {
+  const meta = reliabilityOf(status);
+  return (
+    <span
+      title={meta.description}
+      className={cn(
+        "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold leading-none",
+        meta.tone,
+        className,
+      )}
+    >
+      {showDot && <span aria-hidden="true" className={cn("h-1.5 w-1.5 rounded-full", meta.dot)} />}
+      {meta.label}
+    </span>
+  );
+}
