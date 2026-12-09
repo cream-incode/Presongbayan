@@ -63,7 +63,7 @@ async function submit(e: SyntheticEvent) {
 				<div className="space-y-2">
 					<Label htmlFor="login-password">Password</Label>
 					<div className="relative">
-						<Label htmlFor="login-password">Password</Label>
+						
 						{/* this one component replaces the old relative div, Lock icon and Input. the eye toggle is built in. */}
 						<PasswordInput
 							id="login-password"

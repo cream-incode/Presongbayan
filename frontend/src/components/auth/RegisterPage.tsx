@@ -110,7 +110,6 @@ async function submit(e: SyntheticEvent) {
 				<div className="space-y-2">
 					<Label htmlFor="password">Password</Label>
 					<div className="relative">
-						<Label htmlFor="password">Password</Label>
 						{/* name="password" so your shared update() handler knows which field in form to change. new-password tells the browser to suggest a strong one. */}
 						<PasswordInput
 							id="password"
@@ -124,7 +123,6 @@ async function submit(e: SyntheticEvent) {
 				<div className="space-y-2">
 					<Label htmlFor="confirmPassword">Confirm password</Label>
 					<div className="relative">
-						<Label htmlFor="confirmPassword">Confirm password</Label>
 						{/* same idea as above but for the confirm field. each one has its own show/hide state so toggling one doesn't affect the other. */}
 						<PasswordInput
 							id="confirmPassword"
