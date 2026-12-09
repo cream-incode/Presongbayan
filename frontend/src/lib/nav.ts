@@ -15,7 +15,17 @@ export function accountTypeLabel(user) {
   return type ? ACCOUNT_TYPE_LABELS[type] : "";
 }
 
-/** Public pages reachable from every header, grouped in the Explore menu. */
+export function workspaceLabelFor(user) {
+  const type = accountTypeOf(user);
+
+  if (type === "admin") return "Admin Workspace";
+  if (type === "vendor") return "Vendor Workspace";
+  if (type === "customer") return "My Workspace";
+
+  return "Workspace";
+}
+
+/** Public discovery pages shared by every account type. */
 export const EXPLORE_LINKS = [
   { label: "Market locations", to: "/market-locations" },
   { label: "Price trends", to: "/price-trends" },
@@ -35,13 +45,12 @@ export const ACCOUNT_LINKS = [
   { label: "Expense history", to: "/expense-history" },
 ];
 
+/** Role-specific links shown inside the Workspace dropdown. */
 export function navItemsFor(user) {
   const type = accountTypeOf(user);
 
   if (type === "admin") {
     return [
-      { label: "Home", to: "/" },
-      { label: "Compare Prices", to: "/compare" },
       { label: "Admin Dashboard", to: "/admin" },
       { label: "Price Review", to: "/admin/review" },
       { label: "Vendor Verification", to: "/admin/vendors" },
@@ -52,8 +61,6 @@ export function navItemsFor(user) {
 
   if (type === "vendor") {
     return [
-      { label: "Home", to: "/" },
-      { label: "Compare Prices", to: "/compare" },
       { label: "Vendor Hub", to: "/vendor-hub" },
       { label: "Vendor Dashboard", to: "/vendor" },
       { label: "History", to: "/vendor/history" },
@@ -63,8 +70,6 @@ export function navItemsFor(user) {
 
   if (type === "customer") {
     return [
-      { label: "Home", to: "/" },
-      { label: "Compare Prices", to: "/compare" },
       { label: "Dashboard", to: "/dashboard" },
       { label: "Shopping List", to: "/shopping-list" },
       { label: "Meal Planner", to: "/meal-planner" },
@@ -73,10 +78,7 @@ export function navItemsFor(user) {
     ];
   }
 
-  return [
-    { label: "Home", to: "/" },
-    { label: "Compare Prices", to: "/compare" },
-  ];
+  return [];
 }
 
 export function profilePathFor() {
