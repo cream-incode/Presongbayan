@@ -1,4 +1,4 @@
-export const ACCOUNT_TYPE_LABELS = {
+﻿export const ACCOUNT_TYPE_LABELS = {
   customer: "Customer",
   vendor: "Vendor",
   admin: "Administrator",
@@ -37,14 +37,19 @@ export const ACCOUNT_LINKS = [
 
 export function navItemsFor(user) {
   const type = accountTypeOf(user);
+
   if (type === "admin") {
     return [
       { label: "Home", to: "/" },
       { label: "Compare Prices", to: "/compare" },
       { label: "Admin Dashboard", to: "/admin" },
       { label: "Price Review", to: "/admin/review" },
+      { label: "Vendor Verification", to: "/admin/vendors" },
+      { label: "User Management", to: "/admin/users" },
+      { label: "Activity Log", to: "/admin/activity" },
     ];
   }
+
   if (type === "vendor") {
     return [
       { label: "Home", to: "/" },
@@ -52,8 +57,10 @@ export function navItemsFor(user) {
       { label: "Vendor Hub", to: "/vendor-hub" },
       { label: "Vendor Dashboard", to: "/vendor" },
       { label: "History", to: "/vendor/history" },
+      { label: "Application Status", to: "/vendor/application-status" },
     ];
   }
+
   if (type === "customer") {
     return [
       { label: "Home", to: "/" },
@@ -61,8 +68,11 @@ export function navItemsFor(user) {
       { label: "Dashboard", to: "/dashboard" },
       { label: "Shopping List", to: "/shopping-list" },
       { label: "Meal Planner", to: "/meal-planner" },
+      { label: "Become a Vendor", to: "/vendor/apply" },
+      { label: "Application Status", to: "/vendor/application-status" },
     ];
   }
+
   return [
     { label: "Home", to: "/" },
     { label: "Compare Prices", to: "/compare" },
