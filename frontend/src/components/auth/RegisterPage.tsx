@@ -1,4 +1,5 @@
-import { Lock, Mail, User, UserPlus } from "lucide-react";
+import { Mail, User, UserPlus } from "lucide-react";
+import { PasswordInput } from "@/components/auth/PasswordInput";
 import { useState, type SyntheticEvent } from "react";
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import { AuthError, AuthLink, SubmitButton } from "@/components/auth/parts";
@@ -109,38 +110,28 @@ async function submit(e: SyntheticEvent) {
 				<div className="space-y-2">
 					<Label htmlFor="password">Password</Label>
 					<div className="relative">
-						<Lock
-							className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-							aria-hidden="true"
-						/>
-						<Input
+						<Label htmlFor="password">Password</Label>
+						{/* name="password" so your shared update() handler knows which field in form to change. new-password tells the browser to suggest a strong one. */}
+						<PasswordInput
 							id="password"
 							name="password"
-							type="password"
 							autoComplete="new-password"
 							value={form.password}
 							onChange={update}
-							className="h-12 pl-10"
-							required
 						/>
 					</div>
 				</div>
 				<div className="space-y-2">
 					<Label htmlFor="confirmPassword">Confirm password</Label>
 					<div className="relative">
-						<Lock
-							className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-							aria-hidden="true"
-						/>
-						<Input
+						<Label htmlFor="confirmPassword">Confirm password</Label>
+						{/* same idea as above but for the confirm field. each one has its own show/hide state so toggling one doesn't affect the other. */}
+						<PasswordInput
 							id="confirmPassword"
 							name="confirmPassword"
-							type="password"
 							autoComplete="new-password"
 							value={form.confirmPassword}
 							onChange={update}
-							className="h-12 pl-10"
-							required
 						/>
 					</div>
 				</div>

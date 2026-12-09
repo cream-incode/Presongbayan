@@ -1,4 +1,5 @@
-import { Lock, LogIn, Mail } from "lucide-react";
+import { LogIn, Mail } from "lucide-react";
+import { PasswordInput } from "@/components/auth/PasswordInput";
 import { useState, type SyntheticEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { AuthLayout } from "@/components/auth/AuthLayout";
@@ -62,19 +63,12 @@ async function submit(e: SyntheticEvent) {
 				<div className="space-y-2">
 					<Label htmlFor="login-password">Password</Label>
 					<div className="relative">
-						<Lock
-							className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-							aria-hidden="true"
-						/>
-						<Input
+						<Label htmlFor="login-password">Password</Label>
+						{/* this one component replaces the old relative div, Lock icon and Input. the eye toggle is built in. */}
+						<PasswordInput
 							id="login-password"
-							type="password"
-							autoComplete="current-password"
-							placeholder="••••••••"
 							value={password}
 							onChange={(e) => setPassword(e.target.value)}
-							className="h-12 pl-10"
-							required
 						/>
 					</div>
 				</div>
