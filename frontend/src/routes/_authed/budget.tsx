@@ -1,4 +1,4 @@
-﻿import { useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { createFileRoute } from "@tanstack/react-router";
 import { TrendingDown, Wallet, TriangleAlert, ArrowRight } from "lucide-react";
@@ -6,7 +6,7 @@ import { useAuth } from "@/lib/AuthContext";
 import { myShoppingQuery, usePrices } from "@/hooks/useCatalog";
 import { useBudget } from "@/hooks/useBudget";
 import { basketTotal, lineTotal } from "@/lib/shopping";
-import { CATEGORY_LABELS, pricesFor, publicPrices } from "@/lib/catalog";
+import { CATEGORY_LABELS, pricesFor, pricesForUnit, publicPrices } from "@/lib/catalog";
 import { peso, pesoShort } from "@/lib/format";
 import PageHeader from "@/components/app/PageHeader";
 import { Button } from "@/components/ui/button";
@@ -46,9 +46,17 @@ function BudgetPage() {
   const allPrices = publicPrices(prices ?? []);
   const alternatives = list
     .map((item) => {
-      const others = pricesFor(allPrices, item.product_id).filter(
-        (record) => Number(record.price) < Number(item.unit_price),
+      const compatiblePrices = pricesForUnit(
+        pricesFor(allPrices, item.product_id),
+        item.unit,
       );
+      const others = compatiblePrices
+        .filter(
+          (record) =>
+            Number.isFinite(Number(record.price)) &&
+            Number(record.price) < Number(item.unit_price),
+        )
+        .sort((a, b) => Number(a.price) - Number(b.price));
       if (!others.length) return null;
       const cheaper = others[0];
       return {
@@ -150,7 +158,7 @@ function BudgetPage() {
             </p>
             <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
               {remaining < 0
-                ? "Trim an item, or switch to a lower verified price below."
+                ? "Trim an item, or compare a lower-priced listing with the same unit below."
                 : "Still available for the rest of the week."}
             </p>
           </div>
@@ -197,8 +205,8 @@ function BudgetPage() {
             </div>
             {alternatives.length === 0 ? (
               <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-                Every item is already at the lowest listed price. Check the reliability labels before switching
-                vendors â€” a cheaper price may be Outdated.
+                No lower-priced listing with a matching unit is currently available for these basket items.
+                Check each record's reliability and update date before switching vendors.
               </p>
             ) : (
               <ul className="mt-4 divide-y divide-border">

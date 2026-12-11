@@ -1,17 +1,16 @@
 /**
  * The five price reliability states used across PresyongBayan.
- * Every price shown in the product must map to one of these — never show an
- * unverified or outdated price as if it were verified.
+ * Rejected records are excluded from public price listings.
  */
 export const RELIABILITY = {
   verified: {
     key: "verified",
     label: "Verified",
-    short: "Checked by a reviewer recently",
+    short: "Checked by a reviewer",
     tone: "border-[#BEDDC8] bg-[#E8F4EB] text-[#1B5B3B]",
     dot: "bg-[#2F855A]",
     description:
-      "A PresyongBayan reviewer confirmed this price and its unit within the last 7 days.",
+      "A PresyongBayan reviewer has checked this price and its unit. Records older than 30 days are flagged Outdated.",
   },
   unverified: {
     key: "unverified",
@@ -51,15 +50,38 @@ export const RELIABILITY = {
   },
 };
 
-export const RELIABILITY_ORDER = ["verified", "pending", "unverified", "needs_update", "outdated"];
+export const RELIABILITY_ORDER = [
+  "verified",
+  "pending",
+  "unverified",
+  "needs_update",
+  "outdated",
+];
 
 export function reliabilityOf(status) {
   return RELIABILITY[status] ?? RELIABILITY.unverified;
 }
 
 export function reliabilityFromDays(days, status) {
-  if (status === "verified" && days > 30) return RELIABILITY.outdated;
+  if (status === "verified" && Number.isFinite(days) && days > 30) {
+    return RELIABILITY.outdated;
+  }
   return reliabilityOf(status);
+}
+
+/**
+ * Derive the buyer-facing state from a record's status and update date.
+ * Missing or invalid dates preserve the submitted status rather than
+ * incorrectly treating the record as fresh or outdated.
+ */
+export function reliabilityForRecord(status, lastUpdated = null, now = Date.now()) {
+  if (status !== "verified" || !lastUpdated) return reliabilityOf(status);
+
+  const timestamp = new Date(lastUpdated).getTime();
+  if (!Number.isFinite(timestamp)) return reliabilityOf(status);
+
+  const days = (now - timestamp) / (24 * 60 * 60 * 1000);
+  return reliabilityFromDays(days, status);
 }
 
 /** Rank used when sorting listings by trust: verified first. */
@@ -69,5 +91,5 @@ export function reliabilityRank(status) {
 }
 
 export function isOutdated(days) {
-  return days > 30;
+  return Number.isFinite(days) && days > 30;
 }

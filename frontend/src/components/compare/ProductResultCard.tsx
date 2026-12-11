@@ -2,12 +2,20 @@ import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import ReliabilityBadge from "@/components/ReliabilityBadge";
 import { peso, shortDate } from "@/lib/format";
-import { CATEGORY_LABELS, cheapest, mostRecent, priceRange } from "@/lib/catalog";
+import { CATEGORY_LABELS, cheapest, mostRecent, priceGroups, priceRange } from "@/lib/catalog";
 
 export default function ProductResultCard({ product, records }) {
+  const groups = priceGroups(records);
   const low = cheapest(records);
   const range = priceRange(records);
-  const latest = mostRecent(records);
+  const reliabilityRecord = low ?? mostRecent(records);
+  const displayedUnit =
+    low?.unit ??
+    (groups.length > 1
+      ? "Multiple units"
+      : groups.length === 1
+        ? groups[0].unit
+        : "Unit not stated");
 
   return (
     <Link
@@ -32,12 +40,12 @@ export default function ProductResultCard({ product, records }) {
       <div className="mt-5 flex items-end justify-between gap-3">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.13em] text-muted-foreground">
-            Lowest listed
+            {low ? "Lowest comparable price" : "Price comparison"}
           </p>
           <p className="mt-1 font-heading text-2xl font-extrabold text-primary">
-            {low ? peso(low.price) : "—"}
+            {low ? peso(low.price) : "Compare by unit"}
           </p>
-          <p className="text-xs text-muted-foreground">{low?.unit ?? product.unit}</p>
+          <p className="text-xs text-muted-foreground">{displayedUnit}</p>
         </div>
         <div className="text-right">
           <p className="text-[11px] font-medium text-muted-foreground">
@@ -60,9 +68,14 @@ export default function ProductResultCard({ product, records }) {
 
       <div className="mt-auto flex items-center justify-between gap-2 pt-4">
         <div className="flex items-center gap-2">
-          {low && <ReliabilityBadge status={low.status} />}
+          {reliabilityRecord && (
+            <ReliabilityBadge
+              status={reliabilityRecord.status}
+              lastUpdated={reliabilityRecord.last_updated}
+            />
+          )}
           <span className="text-[11px] text-muted-foreground">
-            {latest ? `Updated ${shortDate(latest.last_updated)}` : ""}
+            {reliabilityRecord ? `Updated ${shortDate(reliabilityRecord.last_updated)}` : ""}
           </span>
         </div>
         <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 transition group-hover:gap-2">

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { createFileRoute } from "@tanstack/react-router";
 import { ShoppingBasket, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
 import { myShoppingQuery } from "@/hooks/useCatalog";
 import { useBudget } from "@/hooks/useBudget";
@@ -12,7 +13,7 @@ import AddItemPanel from "@/components/shopping/AddItemPanel";
 import ShoppingRow from "@/components/shopping/ShoppingRow";
 import BasketSummary from "@/components/shopping/BasketSummary";
 import { Button } from "@/components/ui/button";
-import { shoppingApi } from "@/api/shoppingApi";
+
 export const Route = createFileRoute("/_authed/shopping-list")({
   head: () => ({
     meta: [
@@ -33,32 +34,23 @@ function ShoppingListPage() {
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ["shopping"] });
 
-const updateQuantity = useMutation<
-	void,
-	Error,
-	{ id: string; quantity: number }
->({
-	mutationFn: ({ id, quantity }) => shoppingApi.update(id, { quantity }),
-	onSuccess: invalidate,
-	onError: (error) => toast.error(error.message),
-});
+  const updateQuantity = useMutation<void, Error, { id: string; quantity: number }>({
+    mutationFn: ({ id, quantity }) => base44.entities.ShoppingItem.update(id, { quantity }),
+    onSuccess: invalidate,
+  });
 
-const removeItem = useMutation<void, Error, string>({
-	mutationFn: (id) => shoppingApi.delete(id),
-	onSuccess: invalidate,
-	onError: (error) => toast.error(error.message),
-});
+  const removeItem = useMutation<void, Error, string>({
+    mutationFn: async (id) => { await base44.entities.ShoppingItem.delete(id); },
+    onSuccess: invalidate,
+  });
 
-const clearList = useMutation<void, Error, Array<{ id: string }>>({
-	mutationFn: async (rows) => {
-		await Promise.all(rows.map((row) => shoppingApi.delete(row.id)));
-	},
-	onSuccess: () => {
-		invalidate();
-		toast.success("Shopping list cleared");
-	},
-	onError: (error) => toast.error(error.message),
-});
+  const clearList = useMutation<void, Error, Array<{ id: string }>>({
+    mutationFn: async (rows) => { await Promise.all(rows.map((row) => base44.entities.ShoppingItem.delete(row.id))); },
+    onSuccess: () => {
+      invalidate();
+      toast.success("Shopping list cleared");
+    },
+  });
 
   const list = items ?? [];
   const total = basketTotal(list);

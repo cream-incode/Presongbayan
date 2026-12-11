@@ -47,7 +47,7 @@ const NOTIFICATIONS = [
 function AppSettingsPage() {
   const { user, refresh } = useAuth();
   const [form, setForm] = useState({
-    fullName: "",
+    full_name: "",
     default_city: "",
     default_market: "",
     notify_price_alerts: true,
@@ -59,7 +59,7 @@ function AppSettingsPage() {
   useEffect(() => {
     if (!user) return;
     setForm({
-      fullName: user.fullName ?? "",
+      full_name: user.full_name ?? "",
       default_city: user.default_city ?? user.city ?? "",
       default_market: user.default_market ?? user.market_name ?? "",
       notify_price_alerts: user.notify_price_alerts !== false,
@@ -75,7 +75,7 @@ function AppSettingsPage() {
     setSaving(true);
     try {
       await base44.auth.updateMe({
-        fullName: form.fullName.trim(),
+        full_name: form.full_name.trim(),
         default_city: form.default_city,
         default_market: form.default_market,
         notify_price_alerts: form.notify_price_alerts,
@@ -112,13 +112,13 @@ function AppSettingsPage() {
             </div>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <div>
-                <Label htmlFor="fullName" className="text-xs font-semibold text-muted-foreground">
+                <Label htmlFor="full_name" className="text-xs font-semibold text-muted-foreground">
                   Full name
                 </Label>
                 <Input
-                  id="fullName"
-                  value={form.fullName}
-                  onChange={(event) => update("fullName", event.target.value)}
+                  id="full_name"
+                  value={form.full_name}
+                  onChange={(event) => update("full_name", event.target.value)}
                   className="mt-1.5 h-11 rounded-xl"
                 />
               </div>

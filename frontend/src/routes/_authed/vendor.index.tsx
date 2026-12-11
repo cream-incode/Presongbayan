@@ -9,7 +9,7 @@ import PageHeader from "@/components/app/PageHeader";
 import StatCard from "@/components/app/StatCard";
 import ReliabilityBadge from "@/components/ReliabilityBadge";
 import VendorGate from "@/components/vendor/VendorGate";
-import { fetchMarkets, fetchMyStalls } from "@/lib/priceApi";
+
 export const Route = createFileRoute("/_authed/vendor/")({
   head: () => ({
     meta: [
@@ -31,25 +31,12 @@ function VendorDashboardPage() {
 function VendorDashboard() {
   const { user } = useAuth();
   const { data: records, isLoading } = useQuery(myPricesQuery(user?.id));
-	const { data: stalls = [] } = useQuery({
-		queryKey: ["my-stalls"],
-		queryFn: fetchMyStalls,
-	});
-	const { data: markets = [] } = useQuery({
-		queryKey: ["markets"],
-		queryFn: fetchMarkets,
-	});
 
-	const list = records ?? [];
-	const count = (status: string) =>
-		list.filter((record) => record.status === status).length;
-
-	const firstStall = stalls[0];
-	const firstMarket = markets.find((m) => m.id === firstStall?.marketId);
-
-	const business = firstStall?.stallName || user?.fullName || "Your stall";
-	const market = firstMarket?.marketName;
-	const city = firstMarket?.location;
+  const list = records ?? [];
+  const count = (status) => list.filter((record) => record.status === status).length;
+  const business = user?.business_name || user?.full_name || "Your stall";
+  const market = user?.market_name;
+  const city = user?.city;
 
   return (
     <>

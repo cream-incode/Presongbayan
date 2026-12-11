@@ -48,7 +48,7 @@ function CustomerDashboard() {
     .sort((a, b) => Number(a.low.price) - Number(b.low.price))
     .slice(0, 4);
 
-  const firstName = (user?.fullName || "there").split(" ")[0];
+  const firstName = (user?.full_name || "there").split(" ")[0];
 
   return (
     <>

@@ -39,7 +39,7 @@ export default function MealPreview() {
               AI-assisted meal planner
             </p>
             <h2 className="mt-3 text-3xl font-bold leading-tight sm:text-[2.6rem]">
-              Budget meals that start from real ingredient costs.
+              Budget meals planned around ingredient prices.
             </h2>
             <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">
               Tell the planner your budget, household size, number of days and food preferences. It returns
@@ -50,8 +50,8 @@ export default function MealPreview() {
             <div className="mt-7 flex items-start gap-3 rounded-2xl border border-emerald-700/15 bg-white/70 p-4">
               <Info className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
               <p className="text-xs leading-relaxed text-muted-foreground">
-                <span className="font-semibold text-foreground">Prototype notice:</span> suggestions are produced
-                by a rule-based planner using this system&apos;s own sample ingredient prices, not a live AI model
+                <span className="font-semibold text-foreground">Planning note:</span> suggestions are produced
+                by a rule-based planner using this system&apos;s own illustrative ingredient prices, not a live AI model
                 or live market feed.
               </p>
             </div>
