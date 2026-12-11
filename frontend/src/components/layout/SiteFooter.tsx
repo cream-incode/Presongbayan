@@ -52,12 +52,11 @@ export default function SiteFooter() {
           <div>
             <Brand />
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">
-              A web-based market price comparison and AI-assisted budget meal planning system for Filipino
-              households, built as an academic BS Computer Science project.
+              A market price comparison and budget meal-planning platform designed to help Filipino households make informed shopping decisions.
             </p>
             <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-border bg-white/70 px-3 py-1.5 text-[11px] font-semibold text-primary">
               <span className="h-1.5 w-1.5 rounded-full bg-[hsl(var(--lime))]" />
-              Prototype build · sample market data
+              Illustrative market data
             </p>
           </div>
           {columns.map((col) => (
@@ -80,7 +79,7 @@ export default function SiteFooter() {
         </div>
 
         <div className="mt-12 flex flex-col gap-3 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} PresyongBayan. Academic prototype, not a commercial service.</p>
+          <p>© {new Date().getFullYear()} PresyongBayan.</p>
           <p className="max-w-xl sm:text-right">
             All prices shown are illustrative sample data for demonstration. Always confirm prices with the
             vendor or market before purchase.
