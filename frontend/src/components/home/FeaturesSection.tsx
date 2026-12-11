@@ -12,7 +12,7 @@ const features = [
   {
     icon: ArrowLeftRight,
     title: "Side-by-side comparison",
-    body: "Search two dozen staple items across the markets represented and compare vendor prices for the same product unit in one place.",
+    body: "Search two dozen staple items across sample wet markets and see every vendor price for the same product unit in one place.",
   },
   {
     icon: ShieldCheck,

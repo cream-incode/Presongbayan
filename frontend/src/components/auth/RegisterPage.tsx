@@ -1,77 +1,148 @@
-import { Eye, EyeOff, Lock, Mail, UserPlus } from "lucide-react";
-import { useState } from "react";
+import { Mail, User, UserPlus } from "lucide-react";
+import { PasswordInput } from "@/components/auth/PasswordInput";
+import { useState, type SyntheticEvent } from "react";
 import { AuthLayout } from "@/components/auth/AuthLayout";
-import { AuthError, AuthLink, GoogleButton, OrDivider, SubmitButton } from "@/components/auth/parts";
+import { AuthError, AuthLink, SubmitButton } from "@/components/auth/parts";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { safeReturnTo } from "@/lib/authReturnTo";
-
+import { api } from "@/lib/api";
+// no OTP step anymore since our register endpoint doesn't send codes. after signing up the user just goes to log in.
 export function RegisterPage() {
-  const returnTo = safeReturnTo();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [confirm, setConfirm] = useState("");
-  const [showConfirm, setShowConfirm] = useState(false);
-  const [error, setError] = useState("");
+	const [form, setForm] = useState({
+		fullName: "",
+		email: "",
+		password: "",
+		confirmPassword: "",
+		role: "customer",
+	});
+	const [error, setError] = useState("");
+	const [success, setSuccess] = useState("");
+	const [busy, setBusy] = useState(false);
 
+	// one handler for every input, it uses the input's name to update the right field. saves us from writing 5 setters.
+	const update = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
+		setForm({ ...form, [e.target.name]: e.target.value });
 
-  async function register(e) {
-    e.preventDefault();
-    setError("");
+async function submit(e: SyntheticEvent) {
+	e.preventDefault();
+	setError("");
+	setSuccess("");
+	// quick check on the client so we don't waste a request. the backend should still validate this too.
+	if (form.password !== form.confirmPassword)
+		return setError("Passwords do not match");
+	setBusy(true);
+	try {
+		await api("/auth/register", {
+			method: "POST",
+			body: JSON.stringify(form),
+		});
+		// vendors can't log in until an admin approves them, so we tell them that up front
+		setSuccess(
+			form.role === "vendor"
+				? "Account created! An admin needs to approve your vendor account before you can log in."
+				: "Account created! You can log in now.",
+		);
+	} catch (err) {
+		setError(err instanceof Error ? err.message : "Registration failed");
+	} finally {
+		setBusy(false);
+	}
+}
 
-
-    if (password !== confirm) {
-      setError("Passwords do not match");
-      return;
-    }
-
-    setError("Account creation isn't connected yet. Please try again after backend authentication is integrated.");
-  }
-
-  return (
-    <AuthLayout icon={UserPlus} title="Create your account" subtitle="Sign up to get started">
-      <GoogleButton returnTo={returnTo} onError={setError} />
-      <OrDivider />
-      <AuthError>{error}</AuthError>
-      <form onSubmit={register} className="space-y-4">
-        <div className="space-y-2">
-          <Label htmlFor="register-email">Email</Label>
-          <div className="relative">
-            <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-            <Input id="register-email" type="email" autoComplete="email" autoFocus placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} className="h-12 pl-10" required />
-          </div>
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="register-password">Password</Label>
-          <div className="relative">
-            <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-            <Input id="register-password" type={showPassword ? "text" : "password"} autoComplete="new-password" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} className="h-12 pl-10 pr-10" required />
-            <button type="button" onClick={() => setShowPassword((value) => !value)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword}>
-              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-            </button>
-          </div>
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="register-confirm">Confirm password</Label>
-          <div className="relative">
-            <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-            <Input id="register-confirm" type={showConfirm ? "text" : "password"} autoComplete="new-password" placeholder="••••••••" value={confirm} onChange={(e) => setConfirm(e.target.value)} className="h-12 pl-10 pr-10" required />
-            <button type="button" onClick={() => setShowConfirm((value) => !value)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground" aria-label={showConfirm ? "Hide confirmation password" : "Show confirmation password"} aria-pressed={showConfirm}>
-              {showConfirm ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-            </button>
-          </div>
-        </div>
-        <SubmitButton busy={false} busyLabel="Creating account...">
-          Create account
-        </SubmitButton>
-      </form>
-      <p className="mt-6 text-center text-sm text-muted-foreground">
-        Already have an account?{" "}
-        <AuthLink to="/login" returnTo={returnTo}>
-          Log in
-        </AuthLink>
-      </p>
-    </AuthLayout>
-  );
+	return (
+		<AuthLayout
+			icon={UserPlus}
+			title="Create your account"
+			subtitle="Sign up to get started"
+		>
+			<AuthError>{error}</AuthError>
+			{success && <p className="mb-4 text-sm text-foreground">{success}</p>}
+			<form onSubmit={submit} className="space-y-4">
+				<div className="space-y-2">
+					<Label htmlFor="fullName">Full name</Label>
+					<div className="relative">
+						<User
+							className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+							aria-hidden="true"
+						/>
+						<Input
+							id="fullName"
+							name="fullName"
+							value={form.fullName}
+							onChange={update}
+							className="h-12 pl-10"
+							required
+						/>
+					</div>
+				</div>
+				<div className="space-y-2">
+					<Label htmlFor="email">Email</Label>
+					<div className="relative">
+						<Mail
+							className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+							aria-hidden="true"
+						/>
+						<Input
+							id="email"
+							name="email"
+							type="email"
+							value={form.email}
+							onChange={update}
+							className="h-12 pl-10"
+							required
+						/>
+					</div>
+				</div>
+				<div className="space-y-2">
+					<Label htmlFor="role">I am a</Label>
+					{/* only customer and vendor, admin can't sign up on their own */}
+					<select
+						id="role"
+						name="role"
+						value={form.role}
+						onChange={update}
+						className="h-12 w-full rounded-md border border-border bg-background px-3"
+					>
+						<option value="customer">Customer</option>
+						<option value="vendor">Vendor</option>
+					</select>
+				</div>
+				<div className="space-y-2">
+					<Label htmlFor="password">Password</Label>
+					<div className="relative">
+						{/* name="password" so your shared update() handler knows which field in form to change. new-password tells the browser to suggest a strong one. */}
+						<PasswordInput
+							id="password"
+							name="password"
+							autoComplete="new-password"
+							value={form.password}
+							onChange={update}
+						/>
+					</div>
+				</div>
+				<div className="space-y-2">
+					<Label htmlFor="confirmPassword">Confirm password</Label>
+					<div className="relative">
+						{/* same idea as above but for the confirm field. each one has its own show/hide state so toggling one doesn't affect the other. */}
+						<PasswordInput
+							id="confirmPassword"
+							name="confirmPassword"
+							autoComplete="new-password"
+							value={form.confirmPassword}
+							onChange={update}
+						/>
+					</div>
+				</div>
+				<SubmitButton busy={busy} busyLabel="Creating account...">
+					Create account
+				</SubmitButton>
+			</form>
+			<p className="mt-6 text-center text-sm text-muted-foreground">
+				Already have an account?{" "}
+				<AuthLink to="/login" returnTo="/">
+					Log in
+				</AuthLink>
+			</p>
+		</AuthLayout>
+	);
 }

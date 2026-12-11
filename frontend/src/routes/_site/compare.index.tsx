@@ -27,18 +27,8 @@ const DEFAULTS = { query: "", category: "all", market: "all", status: "all", sor
 
 function ComparePage() {
   const [filters, setFilters] = useState(DEFAULTS);
-  const {
-    data: products,
-    isLoading: loadingProducts,
-    isError: productsError,
-    refetch: refetchProducts,
-  } = useProducts();
-  const {
-    data: prices,
-    isLoading: loadingPrices,
-    isError: pricesError,
-    refetch: refetchPrices,
-  } = usePrices();
+  const { data: products, isLoading: loadingProducts } = useProducts();
+  const { data: prices, isLoading: loadingPrices } = usePrices();
 
   const visiblePrices = useMemo(() => publicPrices(prices ?? []), [prices]);
   const markets = useMemo(() => marketsOf(visiblePrices), [visiblePrices]);
@@ -74,21 +64,14 @@ function ComparePage() {
           const bDate = mostRecent(b.records)?.last_updated ?? "";
           return new Date(bDate).getTime() - new Date(aDate).getTime();
         }
-        const aLow = cheapest(a.records);
-        const bLow = cheapest(b.records);
-
-        if (!aLow && !bLow) return a.product.name.localeCompare(b.product.name);
-        if (!aLow) return 1;
-        if (!bLow) return -1;
-
-        const difference = Number(aLow.price) - Number(bLow.price);
-        return filters.sort === "highest" ? -difference : difference;
+        const aLow = Number(cheapest(a.records)?.price ?? 0);
+        const bLow = Number(cheapest(b.records)?.price ?? 0);
+        return filters.sort === "highest" ? bLow - aLow : aLow - bLow;
       });
   }, [products, visiblePrices, filters]);
 
   const recordCount = rows.reduce((sum, row) => sum + row.records.length, 0);
   const loading = loadingProducts || loadingPrices;
-  const queryError = productsError || pricesError;
 
   return (
     <>
@@ -124,7 +107,7 @@ function ComparePage() {
                 )}
               </p>
               <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
-                Price records
+                Illustrative sample data
               </p>
             </div>
 
@@ -133,21 +116,6 @@ function ComparePage() {
                 {[0, 1, 2, 3, 4, 5].map((key) => (
                   <div key={key} className="h-56 animate-pulse rounded-2xl border border-border bg-secondary/60" />
                 ))}
-              </div>
-            ) : queryError ? (
-              <div className="rounded-2xl border border-dashed border-border bg-white px-6 py-16 text-center">
-                <h2 className="text-lg font-bold">Price records could not be loaded</h2>
-                <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">
-                  Check your connection and try again.
-                </p>
-                <Button
-                  className="mt-6 rounded-full"
-                  onClick={() => {
-                    void Promise.all([refetchProducts(), refetchPrices()]);
-                  }}
-                >
-                  Retry
-                </Button>
               </div>
             ) : rows.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-border bg-white px-6 py-16 text-center">
@@ -172,8 +140,8 @@ function ComparePage() {
             )}
 
             <p className="mt-8 text-xs leading-relaxed text-muted-foreground">
-              Prices shown may not reflect current market prices. Always confirm the price and unit
-              directly with the vendor.
+              PresyongBayan is an academic prototype. Prices are illustrative sample records entered for
+              demonstration and are not claims about current market prices. Always confirm with the vendor.
             </p>
           </div>
 

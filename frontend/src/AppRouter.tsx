@@ -1,16 +1,8 @@
-﻿import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
 import React from "react";
 import RootProviders from "./routes/__root.tsx";
 import ReactRouterAuthLayout from "./components/auth/ReactRouterAuthLayout.tsx";
 import SiteLayout from "./components/layout/SiteLayout.tsx";
-import DemoWorkspacePage from "./features/demo/DemoWorkspacePage.tsx";
-import DemoVendorApplyPage from "./features/demo/DemoVendorApplyPage.tsx";
-import DemoApplicationStatusPage from "./features/demo/DemoApplicationStatusPage.tsx";
-import DemoVendorVerificationPage from "./features/demo/DemoVendorVerificationPage.tsx";
-import DemoUserManagementPage from "./features/demo/DemoUserManagementPage.tsx";
-import DemoActivityLogPage from "./features/demo/DemoActivityLogPage.tsx";
-import DemoMyActivityPage from "./features/demo/DemoMyActivityPage.tsx";
-import DemoSupportingDocumentsPage from "./features/demo/DemoSupportingDocumentsPage.tsx";
 import { NotFound } from "./components/NotFound.tsx";
 import { Route as R0 } from "./routes/register";
 import { Route as R1 } from "./routes/forgot-password";
@@ -42,11 +34,6 @@ import { Route as R26 } from "./routes/_authed/vendor-hub";
 import { Route as R27 } from "./routes/_authed/vendor.submit.tsx";
 import { Route as R28 } from "./routes/_authed/admin.index.tsx";
 import { Route as R29 } from "./routes/_authed/app-settings";
-import { Route as R30 } from "./routes/_authed/vendor.apply";
-import { Route as R31 } from "./routes/_authed/vendor.application-status";
-import { Route as R32 } from "./routes/_authed/admin.vendors";
-import { Route as R33 } from "./routes/_authed/admin.users";
-import { Route as R34 } from "./routes/_authed/admin.activity";
 
 const siteChildren = [
   { path: 'market-insights', element: R5.options.component ? React.createElement(R5.options.component) : null },
@@ -76,11 +63,6 @@ const authedChildren = [
   { path: 'vendor/submit', element: R27.options.component ? React.createElement(R27.options.component) : null },
   { path: 'admin', element: R28.options.component ? React.createElement(R28.options.component) : null },
   { path: 'app-settings', element: R29.options.component ? React.createElement(R29.options.component) : null },
-  { path: 'vendor/apply', element: R30.options.component ? React.createElement(R30.options.component) : null },
-  { path: 'vendor/application-status', element: R31.options.component ? React.createElement(R31.options.component) : null },
-  { path: 'admin/vendors', element: R32.options.component ? React.createElement(R32.options.component) : null },
-  { path: 'admin/users', element: R33.options.component ? React.createElement(R33.options.component) : null },
-  { path: 'admin/activity', element: R34.options.component ? React.createElement(R34.options.component) : null },
 ];
 const publicRoutes = [
   { path: 'register', element: R0.options.component ? React.createElement(R0.options.component) : null },
@@ -95,14 +77,6 @@ export default function AppRouter() {
     <BrowserRouter>
       <Routes>
         <Route element={<RootProviders />}>
-          <Route path="demo" element={<DemoWorkspacePage />} />
-          <Route path="demo/vendor-application" element={<DemoVendorApplyPage />} />
-          <Route path="demo/application-status" element={<DemoApplicationStatusPage />} />
-          <Route path="demo/vendor-verification" element={<DemoVendorVerificationPage />} />
-          <Route path="demo/users" element={<DemoUserManagementPage />} />
-          <Route path="demo/activity-log" element={<DemoActivityLogPage />} />
-          <Route path="demo/my-activity" element={<DemoMyActivityPage />} />
-          <Route path="demo/supporting-documents" element={<DemoSupportingDocumentsPage />} />
           <Route element={<SiteLayout />}>
             {siteChildren.map((r, i) => <Route key={i} path={r.path || undefined} index={!r.path} element={r.element} />)}
           </Route>
@@ -116,10 +90,3 @@ export default function AppRouter() {
     </BrowserRouter>
   );
 }
-
-
-
-
-
-
-

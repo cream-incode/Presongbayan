@@ -4,9 +4,8 @@ import { ArrowLeft, ArrowUpRight, Info } from "lucide-react";
 import ReliabilityBadge from "@/components/ReliabilityBadge";
 import AddToListButton from "@/components/compare/AddToListButton";
 import { usePrices, useProducts } from "@/hooks/useCatalog";
-import { CATEGORY_LABELS, cheapest, priceGroups, pricesFor, publicPrices } from "@/lib/catalog";
+import { CATEGORY_LABELS, cheapest, priceRange, pricesFor, publicPrices } from "@/lib/catalog";
 import { peso, shortDate } from "@/lib/format";
-import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_site/compare/$productId")({
   head: () => ({
@@ -24,26 +23,14 @@ export const Route = createFileRoute("/_site/compare/$productId")({
 
 function ProductDetailPage() {
   const { productId } = useParams();
-  const {
-    data: products,
-    isLoading: loadingProducts,
-    isError: productsError,
-    refetch: refetchProducts,
-  } = useProducts();
-  const {
-    data: prices,
-    isLoading: loadingPrices,
-    isError: pricesError,
-    refetch: refetchPrices,
-  } = usePrices();
+  const { data: products, isLoading: loadingProducts } = useProducts();
+  const { data: prices, isLoading: loadingPrices } = usePrices();
 
   const product = (products ?? []).find((item) => item.id === productId);
   const records = product ? pricesFor(publicPrices(prices ?? []), product.id) : [];
   const low = cheapest(records);
-  const groups = priceGroups(records);
-
+  const range = priceRange(records);
   const loading = loadingProducts || loadingPrices;
-  const queryError = productsError || pricesError;
 
   if (loading) {
     return (
@@ -51,31 +38,6 @@ function ProductDetailPage() {
         <div className="h-10 w-40 animate-pulse rounded-lg bg-secondary" />
         <div className="mt-8 h-36 animate-pulse rounded-2xl bg-secondary/70" />
         <div className="mt-4 h-64 animate-pulse rounded-2xl bg-secondary/50" />
-      </div>
-    );
-  }
-
-  if (queryError) {
-    return (
-      <div className="mx-auto w-full max-w-xl px-4 py-24 text-center sm:px-6">
-        <h1 className="text-2xl font-bold">Product prices could not be loaded</h1>
-        <p className="mt-3 text-sm text-muted-foreground">
-          Check your connection and try again.
-        </p>
-        <Button
-          className="mt-6 rounded-full"
-          onClick={() => { void Promise.all([refetchProducts(), refetchPrices()]); }}
-        >
-          Retry
-        </Button>
-        <div>
-          <Link
-            to="/compare"
-            className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary"
-          >
-            <ArrowLeft className="h-4 w-4" /> Back to comparison
-          </Link>
-        </div>
       </div>
     );
   }
@@ -133,14 +95,14 @@ function ProductDetailPage() {
             </div>
             <div className="rounded-xl bg-[hsl(var(--ivory))] p-3">
               <dt className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-                {low ? "Lowest comparable price" : "Price comparison"}
+                Lowest price
               </dt>
               <dd className="mt-1 text-sm font-semibold">{low ? peso(low.price) : "—"}</dd>
             </div>
             <div className="rounded-xl bg-[hsl(var(--ivory))] p-3">
               <dt className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">Range</dt>
               <dd className="mt-1 text-sm font-semibold">
-                {low ? peso(low.price) : groups.length > 1 ? "Compare by unit" : "Unavailable"}
+                {range ? `${peso(range.min)} – ${peso(range.max)}` : "—"}
               </dd>
             </div>
             <div className="rounded-xl bg-[hsl(var(--ivory))] p-3">
@@ -174,14 +136,14 @@ function ProductDetailPage() {
       <section className="mt-8">
         <div className="flex flex-wrap items-end justify-between gap-3 pb-4">
           <h2 className="text-lg font-bold">Vendor prices</h2>
-          <p className="text-xs text-muted-foreground">Grouped by unit; prices are ordered lowest first within each unit.</p>
+          <p className="text-xs text-muted-foreground">Sorted from lowest to highest listed price</p>
         </div>
 
         {records.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-border bg-white px-6 py-14 text-center">
-            <p className="text-sm font-semibold">No public price records yet for this product</p>
+            <p className="text-sm font-semibold">No approved prices yet for this product</p>
             <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">
-              There are currently no non-rejected price records listed for this product.
+              Vendors can submit a price, and a reviewer will check it before it appears here.
             </p>
           </div>
         ) : (
@@ -214,7 +176,7 @@ function ProductDetailPage() {
                       <td className="px-5 py-4 text-muted-foreground">{record.unit}</td>
                       <td className="px-5 py-4 text-muted-foreground">{shortDate(record.last_updated)}</td>
                       <td className="px-5 py-4">
-                        <ReliabilityBadge status={record.status} lastUpdated={record.last_updated} />
+                        <ReliabilityBadge status={record.status} />
                       </td>
                       <td className="px-5 py-4 text-right">
                         <AddToListButton product={product} record={record} />
@@ -240,7 +202,7 @@ function ProductDetailPage() {
                   </div>
                   <div className="mt-3 flex items-center justify-between gap-2">
                     <div className="flex flex-col gap-1">
-                      <ReliabilityBadge status={record.status} lastUpdated={record.last_updated} />
+                      <ReliabilityBadge status={record.status} />
                       <span className="text-[11px] text-muted-foreground">
                         Updated {shortDate(record.last_updated)}
                       </span>

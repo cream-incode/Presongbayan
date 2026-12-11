@@ -9,7 +9,7 @@ const HERO_IMAGE =
 
 const stats = [
   { value: "24", label: "staple items tracked" },
-  { value: "5", label: "wet markets represented" },
+  { value: "5", label: "sample wet markets" },
   { value: "5", label: "reliability states" },
 ];
 
@@ -77,7 +77,7 @@ export default function Hero() {
             <div className="pointer-events-none absolute inset-2 rounded-[1.35rem] bg-gradient-to-t from-[#0B2A20]/55 via-transparent to-transparent" />
             <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between gap-3 text-white">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/70">Market record</p>
+                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/70">Sample record</p>
                 <p className="mt-1 font-heading text-lg font-bold">Tomatoes · per kg</p>
                 <p className="text-xs text-white/75">Taguig Public Market · Aling Baby Gulay</p>
               </div>

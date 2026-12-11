@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { AlertTriangle, Lock } from "lucide-react";
 import { useState } from "react";
+import { base44 } from "@/api/base44Client";
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import { AuthError, SubmitButton } from "@/components/auth/parts";
 import { Input } from "@/components/ui/input";
@@ -13,19 +14,23 @@ export function ResetPasswordPage() {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [error, setError] = useState("");
-
+  const [busy, setBusy] = useState(false);
 
   async function submit(e) {
     e.preventDefault();
     setError("");
-
     if (password !== confirm) {
       setError("Passwords do not match");
       return;
     }
-
-
-    setError("Password reset isn't connected yet. Please try again after backend authentication is integrated.");
+    setBusy(true);
+    try {
+      await base44.auth.resetPassword({ resetToken: token, newPassword: password });
+      window.location.href = "/login";
+    } catch (err) {
+      setError(err.message || "Failed to reset password");
+      setBusy(false);
+    }
   }
 
   if (!token) {
@@ -62,7 +67,7 @@ export function ResetPasswordPage() {
             <Input id="reset-confirm" type="password" autoComplete="new-password" placeholder="••••••••" value={confirm} onChange={(e) => setConfirm(e.target.value)} className="h-12 pl-10" required />
           </div>
         </div>
-        <SubmitButton busy={false} busyLabel="Resetting...">
+        <SubmitButton busy={busy} busyLabel="Resetting...">
           Reset password
         </SubmitButton>
       </form>

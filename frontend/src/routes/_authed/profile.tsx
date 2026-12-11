@@ -31,7 +31,7 @@ export const Route = createFileRoute("/_authed/profile")({
 function ProfilePage() {
   const { user, refresh, logout } = useAuth();
   const [form, setForm] = useState({
-    full_name: "",
+    fullName: "",
     account_type: "customer",
     business_name: "",
     market_name: "",
@@ -42,7 +42,7 @@ function ProfilePage() {
   useEffect(() => {
     if (!user) return;
     setForm({
-      full_name: user.full_name ?? "",
+      fullName: user.fullName ?? "",
       account_type: user.account_type === "vendor" ? "vendor" : "customer",
       business_name: user.business_name ?? "",
       market_name: user.market_name ?? "",
@@ -57,7 +57,7 @@ function ProfilePage() {
     setSaving(true);
     try {
       await base44.auth.updateMe({
-        full_name: form.full_name,
+        fullName: form.fullName,
         account_type: form.account_type,
         business_name: form.business_name,
         market_name: form.market_name,
@@ -85,10 +85,10 @@ function ProfilePage() {
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-5">
             <div className="flex items-center gap-3">
               <span className="grid h-12 w-12 place-items-center rounded-full bg-secondary text-base font-bold text-primary">
-                {(user?.full_name || user?.email || "U").slice(0, 1).toUpperCase()}
+                {(user?.fullName || user?.email || "U").slice(0, 1).toUpperCase()}
               </span>
               <div>
-                <p className="text-sm font-bold">{user?.full_name || "PresyongBayan user"}</p>
+                <p className="text-sm font-bold">{user?.fullName || "PresyongBayan user"}</p>
                 <p className="text-xs text-muted-foreground">{user?.email}</p>
               </div>
             </div>
@@ -99,13 +99,13 @@ function ProfilePage() {
 
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <div>
-              <Label htmlFor="full_name" className="text-xs font-semibold text-muted-foreground">
+              <Label htmlFor="fullName" className="text-xs font-semibold text-muted-foreground">
                 Full name
               </Label>
               <Input
-                id="full_name"
-                value={form.full_name}
-                onChange={(event) => update("full_name", event.target.value)}
+                id="fullName"
+                value={form.fullName}
+                onChange={(event) => update("fullName", event.target.value)}
                 className="mt-1.5 h-11 rounded-xl"
               />
             </div>

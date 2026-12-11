@@ -1,16 +1,8 @@
 import { cn } from "@/lib/utils";
-import { reliabilityForRecord } from "@/lib/reliability";
+import { reliabilityOf } from "@/lib/reliability";
 
-export default function ReliabilityBadge({
-  status,
-  lastUpdated = null,
-  className = "",
-  showDot = true,
-}) {
-  const meta = lastUpdated
-    ? reliabilityForRecord(status, lastUpdated)
-    : reliabilityForRecord(status);
-
+export default function ReliabilityBadge({ status, className = "", showDot = true }) {
+  const meta = reliabilityOf(status);
   return (
     <span
       title={meta.description}

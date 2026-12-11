@@ -29,10 +29,10 @@ export default function ComparePreview() {
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4 sm:px-6">
               <div className="flex items-center gap-2">
                 <span className="h-2 w-2 rounded-full bg-[hsl(var(--lime))]" />
-                <p className="text-sm font-semibold text-foreground">Price comparison · 5 records</p>
+                <p className="text-sm font-semibold text-foreground">Sample comparison · 5 records</p>
               </div>
               <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
-                Illustrative price data
+                Illustrative demo data
               </p>
             </div>
 
@@ -107,7 +107,7 @@ export default function ComparePreview() {
 
             <div className="flex flex-col gap-3 border-t border-border bg-[hsl(var(--ivory))] px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
               <p className="text-xs text-muted-foreground">
-                Prices shown are illustrative records and may not reflect current market prices.
+                Prices are illustrative sample records for this academic prototype.
               </p>
               <Link
                 to="/compare"

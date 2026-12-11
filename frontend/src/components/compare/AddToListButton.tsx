@@ -4,10 +4,12 @@ import { toast } from "sonner";
 import { useAuth } from "@/lib/AuthContext";
 import { addToShoppingList } from "@/lib/shopping";
 import { Button } from "@/components/ui/button";
+import { useQueryClient } from "@tanstack/react-query";
 
 export default function AddToListButton({ product, record, quantity = 1, className }: { product: Parameters<typeof addToShoppingList>[0]["product"]; record: Parameters<typeof addToShoppingList>[0]["record"]; quantity?: number; className?: string }) {
   const { user, isAuthenticated, navigateToLogin } = useAuth();
   const [state, setState] = useState("idle");
+  const queryClient = useQueryClient();
 
   const handleAdd = async () => {
     if (!isAuthenticated) {
@@ -17,6 +19,7 @@ export default function AddToListButton({ product, record, quantity = 1, classNa
     setState("adding");
     try {
       await addToShoppingList({ userId: user.id, product, record, quantity });
+      queryClient.invalidateQueries({ queryKey: ["shopping"] });
       setState("added");
       toast.success("Added to your shopping list");
       setTimeout(() => setState("idle"), 2200);

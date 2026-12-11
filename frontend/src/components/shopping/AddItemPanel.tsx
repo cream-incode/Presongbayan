@@ -28,7 +28,7 @@ export default function AddItemPanel({ userId, onAdded }) {
     () => (product ? pricesFor(publicPrices(prices ?? []), product.id) : []),
     [product, prices],
   );
-  const record = options.find((item) => item.id === recordId) || null;
+  const record = options.find((item) => item.id === recordId) || options[0] || null;
 
   const handleAdd = async () => {
     if (!product || !record) return;
@@ -101,7 +101,7 @@ export default function AddItemPanel({ userId, onAdded }) {
       </div>
       {product && options.length === 0 && (
         <p className="mt-3 text-xs text-[#8E3B31]">
-          No non-rejected price records are currently listed for this product.
+          No approved prices for this product yet. Vendors can submit one for review.
         </p>
       )}
     </div>

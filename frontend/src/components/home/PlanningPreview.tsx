@@ -85,6 +85,9 @@ export default function PlanningPreview() {
                 </p>
                 <p className="mt-1 font-heading text-lg font-bold">Saturday market run</p>
               </div>
+              <span className="rounded-full border border-border px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">
+                Sample
+              </span>
             </div>
 
             <ul className="mt-5 divide-y divide-border">

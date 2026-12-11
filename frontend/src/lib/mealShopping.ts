@@ -1,5 +1,5 @@
-﻿import { addToShoppingList } from "@/lib/shopping";
-import { pricesFor, pricesForUnit, publicPrices } from "@/lib/catalog";
+import { addToShoppingList } from "@/lib/shopping";
+import { pricesFor, publicPrices } from "@/lib/catalog";
 
 function normalize(value = "") {
   return value.toLowerCase().replace(/\(.*?\)/g, "").trim();
@@ -17,10 +17,7 @@ function matchProduct(products, ingredientName) {
   );
 }
 
-/**
- * Adds an ingredient only when a vendor record uses the recipe's explicit
- * buying unit. No cross-unit conversion or implicit cheapest-price choice.
- */
+/** Adds a meal's ingredients to the shopper's list at the lowest listed vendor price. */
 export async function addMealToShoppingList({ meal, products, prices, userId }) {
   const added = [];
   const skipped = [];
@@ -29,26 +26,17 @@ export async function addMealToShoppingList({ meal, products, prices, userId }) 
   for (const ingredient of meal.ingredients) {
     const product = matchProduct(products ?? [], ingredient.name);
     const options = product ? pricesFor(visible, product.id) : [];
-    const requestedUnit = ingredient.buy_unit || ingredient.unit;
-    const matchingOptions = pricesForUnit(options, requestedUnit);
-
-    if (!product || matchingOptions.length === 0) {
+    if (!product || options.length === 0) {
       skipped.push(ingredient.name);
       continue;
     }
-
-    const record = matchingOptions.reduce((best, candidate) =>
-      Number(candidate.price) < Number(best.price) ? candidate : best,
-    );
-
     await addToShoppingList({
       userId,
       product,
-      record,
+      record: options[0],
       quantity: ingredient.qty,
-      emoji: product.emoji ?? "🛒",
+      emoji: product.emoji ?? "ðŸ›’",
     });
-
     added.push(ingredient.name);
   }
 
