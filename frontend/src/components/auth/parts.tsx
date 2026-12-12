@@ -1,8 +1,9 @@
-import { Link } from "react-router-dom";
+﻿import { Link } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { GoogleIcon } from "./GoogleIcon";
 import { returnToSearch } from "@/lib/authReturnTo";
+import { base44 } from "@/api/base44Client";
 
 // Small pieces the auth pages share.
 
@@ -33,18 +34,24 @@ export function SubmitButton({ busy, busyLabel, unavailable = false, unavailable
 }
 
 export function GoogleButton({ returnTo, onError }) {
-  void returnTo;
-  void onError;
+  function handleGoogleSignIn() {
+    try {
+      base44.auth.loginWithProvider("google", returnTo || "/");
+    } catch (error) {
+      onError?.(error instanceof Error ? error.message : "Unable to start Google sign-in.");
+    }
+  }
+
   return (
     <Button
       type="button"
       variant="outline"
       className="mb-6 h-12 w-full text-sm font-medium"
-      disabled
-      aria-label="Google sign-in is currently unavailable"
+      onClick={handleGoogleSignIn}
+      aria-label="Continue with Google"
     >
       <GoogleIcon className="mr-2 h-5 w-5" />
-      Google sign-in unavailable
+      Continue with Google
     </Button>
   );
 }

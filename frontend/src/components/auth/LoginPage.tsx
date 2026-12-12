@@ -1,10 +1,10 @@
-import { Eye, EyeOff, Lock, LogIn, Mail } from "lucide-react";
+﻿import { Eye, EyeOff, Lock, LogIn, Mail } from "lucide-react";
 import { useState } from "react";
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import { AuthError, AuthLink, GoogleButton, OrDivider, SubmitButton } from "@/components/auth/parts";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-
+import { base44 } from "@/api/base44Client";
 import { safeReturnTo } from "@/lib/authReturnTo";
 
 export function LoginPage() {
@@ -15,23 +15,22 @@ export function LoginPage() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
-
   async function submit(e) {
     e.preventDefault();
     setError("");
-    setBusy(false);
+    setBusy(true);
 
-    setError("Sign-in isn't connected yet. Please try again after backend authentication is integrated.");
+    try {
+      await base44.auth.loginViaEmailPassword(email.trim(), password);
+      window.location.assign(returnTo);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to log in. Please try again.");
+      setBusy(false);
+    }
   }
-
-  // The second sign-in step (authenticator app or text message) replaces the whole page.
-
 
   return (
     <AuthLayout icon={LogIn} title="Welcome back" subtitle="Log in to your account">
-      <div role="status" className="mb-4 rounded-lg border border-border bg-muted/40 p-3 text-sm text-muted-foreground">
-        Account sign-in is currently unavailable.
-      </div>
       <GoogleButton returnTo={returnTo} onError={setError} />
       <OrDivider />
       <AuthError>{error}</AuthError>
@@ -52,21 +51,19 @@ export function LoginPage() {
           </div>
           <div className="relative">
             <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-            <Input id="login-password" type={showPassword ? "text" : "password"} autoComplete="current-password" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} className="h-12 pl-10 pr-10" required />
+            <Input id="login-password" type={showPassword ? "text" : "password"} autoComplete="current-password" placeholder="Enter your password" value={password} onChange={(e) => setPassword(e.target.value)} className="h-12 pl-10 pr-10" required />
             <button type="button" onClick={() => setShowPassword((value) => !value)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword}>
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
           </div>
         </div>
-        <SubmitButton busy={busy} unavailable unavailableLabel="Sign-in unavailable" busyLabel="Logging in...">
+        <SubmitButton busy={busy} busyLabel="Logging in...">
           Log in
         </SubmitButton>
       </form>
       <p className="mt-6 text-center text-sm text-muted-foreground">
         Don't have an account?{" "}
-        <AuthLink to="/register" returnTo={returnTo}>
-          Create one
-        </AuthLink>
+        <AuthLink to="/register" returnTo={returnTo}>Create one</AuthLink>
       </p>
     </AuthLayout>
   );

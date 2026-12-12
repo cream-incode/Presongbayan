@@ -1,4 +1,4 @@
-﻿export const ACCOUNT_TYPE_LABELS = {
+export const ACCOUNT_TYPE_LABELS = {
   customer: "Customer",
   vendor: "Vendor",
   admin: "Administrator",
@@ -7,7 +7,8 @@
 export function accountTypeOf(user) {
   if (!user) return null;
   if (user.role === "admin") return "admin";
-  return user.account_type === "vendor" ? "vendor" : "customer";
+  if (user.role === "vendor") return "vendor";
+  return "customer";
 }
 
 export function accountTypeLabel(user) {

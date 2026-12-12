@@ -30,7 +30,7 @@ function AdminDashboardPage() {
 
 function AdminDashboard() {
   const { data: prices, isLoading: loadingPrices, isError: pricesError, refetch: refetchPrices, isFetching: fetchingPrices } = usePrices();
-  const { data: users, isLoading: loadingUsers, isError: usersError, refetch: refetchUsers, isFetching: fetchingUsers } = useQuery({
+  const { isError: usersError, refetch: refetchUsers, isFetching: fetchingUsers } = useQuery({
     queryKey: ["users"],
     queryFn: async () => {
       const result: unknown = await base44.entities.User.list();
@@ -44,10 +44,10 @@ function AdminDashboard() {
   });
 
   const records = prices ?? [];
-  const people = users ?? [];
+
   const count = (status) => records.filter((record) => record.status === status).length;
-  const vendors = people.filter((person) => person.account_type === "vendor").length;
-  const customers = people.filter((person) => person.account_type !== "vendor" && person.role !== "admin").length;
+
+
   const queue = records.filter((record) => record.status === "pending" || record.status === "needs_update");
   const recent = [...records]
     .sort((a, b) => new Date(b.created_date ?? 0).getTime() - new Date(a.created_date ?? 0).getTime())
@@ -73,20 +73,20 @@ function AdminDashboard() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard
             label="Registered users"
-            value={loadingUsers ? "Loading..." : usersError ? "Unavailable" : `${people.length}`}
-            hint="All accounts on the system"
+            value="Unavailable"
+            hint="Requires an authorized administrator account directory"
             icon={Users}
           />
           <StatCard
             label="Customers"
-            value={loadingUsers ? "Loading..." : usersError ? "Unavailable" : `${customers}`}
-            hint="Household accounts"
+            value="Unavailable"
+            hint="Account totals are not available from this client query"
             icon={Layers}
           />
           <StatCard
             label="Vendors"
-            value={loadingUsers ? "Loading..." : usersError ? "Unavailable" : `${vendors}`}
-            hint="Accounts submitting prices"
+            value="Unavailable"
+            hint="Account totals are not available from this client query"
             icon={Store}
           />
           <StatCard

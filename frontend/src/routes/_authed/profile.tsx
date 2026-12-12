@@ -127,7 +127,7 @@ function ProfilePage() {
               </SelectContent>
             </Select>
             <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
-              Vendor accounts unlock the vendor dashboard, price submission and submission history.
+              Selecting the vendor profile describes how you use PresyongBayan. Vendor workspace access requires the vendor role to be granted through the account approval process.
             </p>
           </div>
 

@@ -20,15 +20,23 @@ export default function RequireRole({ role = "admin", children }) {
   }
 
   if (user?.role !== role) {
+    const roleLabel =
+      role === "admin"
+        ? "administrator"
+        : role === "vendor"
+          ? "verified vendor"
+          : String(role);
+    const roleTitle = roleLabel.charAt(0).toUpperCase() + roleLabel.slice(1);
+
     return (
       <div className="mx-auto w-full max-w-xl px-4 py-24 text-center sm:px-6">
         <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl border border-border bg-white text-[#8E3B31]">
           <ShieldAlert className="h-6 w-6" strokeWidth={1.7} />
         </span>
-        <h1 className="mt-6 text-2xl font-bold">Administrator access only</h1>
+        <h1 className="mt-6 text-2xl font-bold">{roleTitle} access required</h1>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-          This workspace is limited to PresyongBayan administrators. Price review actions change what every
-          buyer sees, so they are restricted to accounts with the admin role.
+          This area is restricted to accounts with the {roleLabel} role. If you believe you
+          should have access, please contact a PresyongBayan administrator.
         </p>
         <div className="mt-7 flex flex-col justify-center gap-2 sm:flex-row">
           <Button asChild className="rounded-full">

@@ -1,4 +1,4 @@
-﻿import { Link } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Store, ShieldCheck } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -18,7 +18,7 @@ export default function VendorGate({ children }) {
     );
   }
 
-  if (user?.account_type === "vendor") {
+  if (user?.role === "vendor") {
     return children;
   }
 

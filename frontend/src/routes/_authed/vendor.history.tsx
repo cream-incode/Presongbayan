@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/_authed/vendor/history")({
   head: () => ({
     meta: [
-      { title: "Submission History — PresyongBayan" },
+      { title: "Submission History - PresyongBayan" },
       { name: "description", content: "Every price you submitted, with its review status and reviewer notes." },
     ],
   }),
@@ -113,8 +113,7 @@ function VendorHistory() {
               </span>
               <h2 className="mt-5 text-lg font-bold">Nothing submitted yet</h2>
               <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
-                Your first submission will appear here with its review status, and you can edit or withdraw it
-                at any time.
+                Your first submission will appear here with its review status. Available edit and withdrawal actions depend on its current review status.
               </p>
               <Button asChild className="mt-6 rounded-full">
                 <Link to="/vendor/submit">Submit a price</Link>
