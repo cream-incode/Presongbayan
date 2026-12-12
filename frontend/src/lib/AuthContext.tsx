@@ -6,7 +6,6 @@ import {
 	type ReactNode,
 } from "react";
 import { api, clearToken, getToken, setToken } from "@/lib/api";
-import type { User } from "@/api/base44Client"; // swap this path for wherever your User type is actually imported from.
 
 // same three roles as the backend so typescript catches typos
 export type Role = "admin" | "vendor" | "customer";
@@ -39,7 +38,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 	const [user, setUser] = useState<User | null>(null);
 	const [loading, setLoading] = useState(true);
 
-	// runs once when the app opens. if there's a saved token we ask /auth/me who it belongs to, so refresh doesn't log you out.
+	// runs once when the app opens. if there's a saved token we ask /auth/me who it belongs to, so a page refresh doesn't log you out.
 	useEffect(() => {
 		if (!getToken()) {
 			setLoading(false); // nothing saved, so no need to ask the server
@@ -51,7 +50,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 			.finally(() => setLoading(false));
 	}, []);
 
-	// posts email + password only, the backend figures out the role by itself. then we save the token and the user.
+	// posts email + password only, the backend figures out the role. then we save the token and the user.
 	async function login(email: string, password: string) {
 		const data = await api<{ token: string; user: User }>("/auth/login", {
 			method: "POST",
@@ -62,23 +61,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 		return data.user;
 	}
 
-	// logging out is just forgetting the token, since jwt lives on the client. state reset makes the UI update right away.
+	// logging out is just forgetting the token, since the jwt lives on the client. resetting the state makes the UI update right away.
 	function logout() {
 		clearToken();
 		setUser(null);
 	}
 
+	// NEW: re-fetches the logged in user from /auth/me. we call it after a profile save so the header and pages show the updated info. it skips the request when there's no token since the server would just reject it.
+	async function refresh() {
+		if (!getToken()) return; // no token means nobody is logged in, so nothing to refresh
+		const data = await api<{ user: User }>("/auth/me"); // same endpoint as the first load, it returns { user }
+		setUser(data.user); // new user object makes everything using useAuth() rerender
+	}
+
 	const value = {
 		user,
 		loading,
-		isAuthenticated: !!user, // !! turns the user object (or null) into true/false
-		isLoadingAuth: loading, // same thing as loading, the header just calls it this
-		// this is what the Sign in button runs. a full page jump to /login works even if the provider sits outside the router.
+		isAuthenticated: !!user,
+		isLoadingAuth: loading,
 		navigateToLogin: () => {
 			window.location.href = "/login";
 		},
 		login,
 		logout,
+		refresh, // NEW: this was the missing one. AuthValue requires it, so ts complained that the property was missing.
 	};
 
 	return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
