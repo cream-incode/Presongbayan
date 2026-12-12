@@ -127,71 +127,70 @@ function DesktopNavigation({ user, workspaceItems }) {
 		backgroundColor: isActive ? "#286247" : "transparent",
 	});
 
+	const triggerClass =
+		"inline-flex h-10 items-center rounded-full bg-transparent px-4 text-sm font-semibold text-[#252C28] outline-none transition-colors hover:bg-secondary hover:text-[#1C4635] focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-secondary";
+
+	const panelClass =
+		"rounded-2xl border border-white/75 bg-[rgba(250,247,240,0.85)] p-2 text-[#252C28] shadow-[0_18px_50px_-20px_rgba(37,44,40,0.42),inset_0_1px_0_rgba(255,255,255,0.80)] backdrop-blur-[32px] backdrop-saturate-[180%]";
+
+	const itemClass =
+		"cursor-pointer rounded-xl px-3 py-2.5 text-sm font-medium text-[#252C28] focus:bg-secondary focus:text-[#1C4635]";
+
 	return (
-		<NavigationMenu className="hidden w-full max-w-none lg:flex">
-			<NavigationMenuList className="gap-1">
-				<NavigationMenuItem>
-					<NavLink to="/" end className={pillClass} style={pillStyle}>
-						Home
-					</NavLink>
-				</NavigationMenuItem>
+		<nav className="hidden items-center gap-1 lg:flex">
+			<NavLink to="/" end className={pillClass} style={pillStyle}>
+				Home
+			</NavLink>
 
-				<NavigationMenuItem>
-					<NavLink to="/compare" className={pillClass} style={pillStyle}>
-						Compare Prices
-					</NavLink>
-				</NavigationMenuItem>
+			<NavLink to="/compare" className={pillClass} style={pillStyle}>
+				Compare Prices
+			</NavLink>
 
-				<NavigationMenuItem>
-					<NavigationMenuTrigger className="h-10 rounded-full bg-transparent px-4 text-sm font-semibold text-[#252C28] hover:bg-secondary hover:text-[#1C4635] data-[state=open]:bg-secondary data-[state=open]:text-foreground">
-						<Compass className="mr-2 h-4 w-4" />
-						Explore
-					</NavigationMenuTrigger>
-					<NavigationMenuContent className="box-border w-full max-w-full rounded-2xl border border-white/85 bg-[rgba(250,247,240,0.72)] p-3 text-[#252C28] shadow-[0_18px_50px_-20px_rgba(37,44,40,0.42),inset_0_1px_0_rgba(255,255,255,0.80)] ring-1 ring-white/25 backdrop-blur-[48px] backdrop-saturate-[180%]">
-						<div className="grid grid-cols-1 gap-2 p-1 sm:grid-cols-2">
-							{EXPLORE_LINKS.map((item) => (
-								<NavigationMenuLink key={item.to} asChild>
-									<Link
-										to={item.to}
-										className="flex w-full min-w-0 items-center rounded-xl px-4 py-3 text-sm font-medium text-[#252C28] outline-none transition-colors hover:bg-[rgba(40,98,71,0.10)] hover:text-[#1C4635] focus:bg-[rgba(40,98,71,0.10)]"
-									>
-										{item.label}
-									</Link>
-								</NavigationMenuLink>
-							))}
-						</div>
-					</NavigationMenuContent>
-				</NavigationMenuItem>
+			<DropdownMenu>
+				<DropdownMenuTrigger className={triggerClass}>
+					<Compass className="mr-2 h-4 w-4" />
+					Explore
+					<ChevronDown className="ml-1.5 h-3.5 w-3.5" />
+				</DropdownMenuTrigger>
+				<DropdownMenuContent
+					align="center"
+					sideOffset={12}
+					className={`w-[min(92vw,420px)] ${panelClass}`}
+				>
+					<div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
+						{EXPLORE_LINKS.map((item) => (
+							<DropdownMenuItem key={item.to} asChild className={itemClass}>
+								<Link to={item.to}>{item.label}</Link>
+							</DropdownMenuItem>
+						))}
+					</div>
+				</DropdownMenuContent>
+			</DropdownMenu>
 
-				{user && workspaceItems.length > 0 && (
-					<NavigationMenuItem>
-						<NavigationMenuTrigger className="h-10 rounded-full bg-transparent px-4 text-sm font-semibold text-[#252C28] hover:bg-secondary hover:text-[#1C4635] data-[state=open]:bg-secondary data-[state=open]:text-foreground">
-							<LayoutDashboard className="mr-2 h-4 w-4" />
-							{workspaceLabelFor(user)}
-						</NavigationMenuTrigger>
-						<NavigationMenuContent className="w-[min(92vw,360px)] rounded-2xl border border-white/75 bg-[rgba(250,247,240,0.58)] p-2 text-[#252C28] shadow-[0_18px_50px_-20px_rgba(37,44,40,0.42),inset_0_1px_0_rgba(255,255,255,0.80)] ring-1 ring-white/25 backdrop-blur-[32px] backdrop-saturate-[180%]">
-							<div className="mb-2 px-3 pb-2 pt-2">
-								<p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-									{accountTypeLabel(user)} navigation
-								</p>
-							</div>
-							<div className="flex flex-col gap-1">
-								{workspaceItems.map((item) => (
-									<NavigationMenuLink key={item.to} asChild>
-										<Link
-											to={item.to}
-											className="flex items-center rounded-xl px-3 py-3 text-sm font-medium text-[#252C28] outline-none transition-colors hover:bg-secondary hover:text-[#1C4635] focus:bg-secondary"
-										>
-											{item.label}
-										</Link>
-									</NavigationMenuLink>
-								))}
-							</div>
-						</NavigationMenuContent>
-					</NavigationMenuItem>
-				)}
-			</NavigationMenuList>
-		</NavigationMenu>
+			{user && workspaceItems.length > 0 && (
+				<DropdownMenu>
+					<DropdownMenuTrigger className={triggerClass}>
+						<LayoutDashboard className="mr-2 h-4 w-4" />
+						{workspaceLabelFor(user)}
+						<ChevronDown className="ml-1.5 h-3.5 w-3.5" />
+					</DropdownMenuTrigger>
+					<DropdownMenuContent
+						align="center"
+						sideOffset={12}
+						className={`w-[min(92vw,300px)] ${panelClass}`}
+					>
+						<DropdownMenuLabel className="px-3 pb-2 pt-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+							{accountTypeLabel(user)} navigation
+						</DropdownMenuLabel>
+						{workspaceItems.map((item) => (
+							<DropdownMenuItem key={item.to} asChild className={itemClass}>
+								<Link to={item.to}>{item.label}</Link>
+							</DropdownMenuItem>
+						))}
+					</DropdownMenuContent>
+				</DropdownMenu>
+			)}
+		</nav>
 	);
 }
 
