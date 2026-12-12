@@ -16,8 +16,8 @@ import {
 } from "@/components/ui/select";
 
 export default function AddItemPanel({ userId, onAdded }) {
-  const { data: products } = useProducts();
-  const { data: prices } = usePrices();
+  const { data: products, isLoading: productsLoading, isError: productsError, refetch: refetchProducts } = useProducts();
+  const { data: prices, isLoading: pricesLoading, isError: pricesError, refetch: refetchPrices } = usePrices();
   const [productId, setProductId] = useState("");
   const [recordId, setRecordId] = useState("");
   const [quantity, setQuantity] = useState("1");
@@ -29,10 +29,16 @@ export default function AddItemPanel({ userId, onAdded }) {
     [product, prices],
   );
   const record = options.find((item) => item.id === recordId) || null;
+  const quantityValue = Number(quantity);
+  const validQuantity = Number.isFinite(quantityValue) && quantityValue >= 0.25;
 
   const handleAdd = async () => {
     if (!product || !record) return;
-    const qty = Number(quantity) || 1;
+    if (!validQuantity) {
+      toast.error('Enter a quantity of at least 0.25.');
+      return;
+    }
+    const qty = quantityValue;
     setBusy(true);
     try {
       await addToShoppingList({ userId, product, record, quantity: qty });
@@ -49,6 +55,12 @@ export default function AddItemPanel({ userId, onAdded }) {
   return (
     <div className="rounded-2xl border border-border bg-white p-5">
       <p className="text-[11px] font-bold uppercase tracking-[0.13em] text-emerald-800">Add an item</p>
+      {(productsError || pricesError) && (
+        <div className="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+          Could not load products or market prices. <button type="button" className="ml-1 font-semibold underline" onClick={() => { void refetchProducts(); void refetchPrices(); }}>Try again</button>
+        </div>
+      )}
+      {(productsLoading || pricesLoading) && <p className="mt-3 text-xs text-muted-foreground">Loading products and market prices...</p>}
       <div className="mt-4 grid gap-2 sm:grid-cols-2">
         <Select
           value={productId}
@@ -57,7 +69,7 @@ export default function AddItemPanel({ userId, onAdded }) {
             setRecordId("");
           }}
         >
-          <SelectTrigger className="h-10 rounded-xl bg-white text-sm">
+          <SelectTrigger className="h-10 rounded-xl bg-white text-sm" disabled={productsLoading || productsError}>
             <SelectValue placeholder="Choose a product" />
           </SelectTrigger>
           <SelectContent>
@@ -69,7 +81,7 @@ export default function AddItemPanel({ userId, onAdded }) {
           </SelectContent>
         </Select>
 
-        <Select value={record?.id ?? ""} onValueChange={setRecordId} disabled={!product}>
+        <Select value={record?.id ?? ""} onValueChange={setRecordId} disabled={!product || pricesLoading || pricesError}>
           <SelectTrigger className="h-10 rounded-xl bg-white text-sm">
             <SelectValue placeholder={product ? "Choose a vendor price" : "Pick a product first"} />
           </SelectTrigger>
@@ -95,7 +107,7 @@ export default function AddItemPanel({ userId, onAdded }) {
           <span className="shrink-0 text-xs text-muted-foreground">{record?.unit ?? product?.unit ?? ""}</span>
         </div>
 
-        <Button className="h-10 rounded-xl" onClick={handleAdd} disabled={!product || !record || busy}>
+        <Button className="h-10 rounded-xl" onClick={handleAdd} disabled={!product || !record || !validQuantity || busy || productsError || pricesError || productsLoading || pricesLoading}>
           <Plus className="mr-1.5 h-4 w-4" /> {busy ? "Adding…" : "Add to list"}
         </Button>
       </div>

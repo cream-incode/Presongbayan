@@ -1,4 +1,4 @@
-﻿import { reliabilityOf, reliabilityRank } from "@/lib/reliability";
+import { reliabilityOf, reliabilityRank } from "@/lib/reliability";
 
 export const CATEGORY_LABELS = {
   rice: "Rice & grains",
@@ -50,55 +50,89 @@ export function pricesForUnit(records = [], unit) {
   });
 }
 
+/** A record is comparable only when it has an explicit unit and a positive finite price. */
+export function isComparablePrice(record) {
+  const unit = normalizeUnit(record?.unit);
+  const price = Number(record?.price);
+  return Boolean(unit) && Number.isFinite(price) && price > 0;
+}
+
+/** Count distinct named vendors using the available vendor-name field. */
+export function uniqueVendorCount(records = []) {
+  const vendors = records
+    .map((record) =>
+      String(record?.vendor_name ?? "")
+        .trim()
+        .replace(/\s+/g, " ")
+        .toLocaleLowerCase(),
+    )
+    .filter(Boolean);
+
+  return new Set(vendors).size;
+}
+
 /** Group records by their explicit unit. Missing units are not comparable. */
 export function priceGroups(records = []) {
   const groups = new Map();
 
   for (const record of records) {
-    const unit = normalizeUnit(record.unit);
+    const unit = normalizeUnit(record?.unit);
     if (!unit) continue;
 
     if (!groups.has(unit)) {
-      groups.set(unit, { unit: record.unit.trim(), records: [] });
+      groups.set(unit, { unit: String(record.unit).trim(), records: [] });
     }
     groups.get(unit).records.push(record);
   }
 
   return [...groups.values()].map((group) => ({
     ...group,
-    records: [...group.records].sort((a, b) => Number(a.price) - Number(b.price)),
+    records: [...group.records].sort((a, b) => {
+      const aValid = isComparablePrice(a);
+      const bValid = isComparablePrice(b);
+      if (!aValid && !bValid) return 0;
+      if (!aValid) return 1;
+      if (!bValid) return -1;
+      return Number(a.price) - Number(b.price);
+    }),
   }));
 }
 
-/**
- * A single lowest price is returned only when all usable records share
- * one explicit unit. Mixed-unit records must be compared by group.
- */
+/** Return the lowest valid price only when records share one explicit unit. */
 export function cheapest(records = []) {
   const groups = priceGroups(records);
   if (groups.length !== 1) return null;
 
-  const valid = groups[0].records.filter((record) => Number.isFinite(Number(record.price)));
+  const valid = groups[0].records.filter(isComparablePrice);
   if (!valid.length) return null;
 
-  return valid.reduce((best, record) =>
-    Number(record.price) < Number(best.price) ? record : best,
-  );
+  return valid[0];
 }
 
+/** Return the highest valid price only when records share one explicit unit. */
+export function highestComparablePrice(records = []) {
+  const groups = priceGroups(records);
+  if (groups.length !== 1) return null;
+
+  const valid = groups[0].records.filter(isComparablePrice);
+  if (!valid.length) return null;
+
+  return valid[valid.length - 1];
+}
+
+/** Return a range only when valid prices share one explicit unit. */
 export function priceRange(records = []) {
   const groups = priceGroups(records);
   if (groups.length !== 1) return null;
 
   const values = groups[0].records
-    .map((record) => Number(record.price))
-    .filter(Number.isFinite);
+    .filter(isComparablePrice)
+    .map((record) => Number(record.price));
 
   if (!values.length) return null;
 
   return { min: Math.min(...values), max: Math.max(...values) };
 }
-
 export function marketsOf(records = []) {
   return [...new Set(records.map((record) => record.market_name).filter(Boolean))].sort();
 }

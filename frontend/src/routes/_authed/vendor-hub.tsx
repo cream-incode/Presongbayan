@@ -40,8 +40,22 @@ function VendorHubPage() {
 function VendorHub() {
   const { user, refresh } = useAuth();
   const queryClient = useQueryClient();
-  const { data: products = [] } = useProducts();
-  const { data: records = [], isLoading } = useQuery(myPricesQuery(user?.id));
+  const {
+    data: products = [],
+    isError: productsError,
+    isFetching: productsFetching,
+    refetch: refetchProducts,
+  } = useProducts();
+  const {
+    data: records,
+    isLoading,
+    isError: recordsError,
+    isFetching: recordsFetching,
+    refetch: refetchRecords,
+  } = useQuery({
+    ...myPricesQuery(user?.id ?? ""),
+    enabled: Boolean(user?.id),
+  });
 
   const [store, setStore] = useState({ business_name: "", market_name: "", city: "" });
   const [savingStore, setSavingStore] = useState(false);
@@ -59,7 +73,7 @@ function VendorHub() {
   /** Latest record per product — the row a vendor would update. */
   const rows = useMemo(() => {
     const seen = new Map();
-    [...records]
+    [...(records ?? [])]
       .sort((a, b) => String(b.created_date).localeCompare(String(a.created_date)))
       .forEach((record) => {
         if (seen.has(record.product_id)) return;
@@ -109,12 +123,20 @@ function VendorHub() {
   });
 
   const handleUpdate = (row, price) => {
-    if (!store.market_name) {
+    const marketName = store.market_name.trim();
+    const submittedPrice = Number(price);
+    const submittedUnit = String(row.unit ?? "").trim();
+
+    if (!marketName) {
       toast.error("Add your market in the store details first");
       return;
     }
-    if (!price || price <= 0) {
-      toast.error("Enter a price greater than zero");
+    if (!Number.isFinite(submittedPrice) || submittedPrice <= 0) {
+      toast.error("Enter a valid price greater than zero");
+      return;
+    }
+    if (!submittedUnit) {
+      toast.error("A price unit is required for this product");
       return;
     }
     setSubmittingId(row.product_id);
@@ -124,10 +146,10 @@ function VendorHub() {
       product_name: row.product_name,
       category: row.category,
       vendor_name: store.business_name || user?.full_name || user?.email || "Vendor",
-      market_name: store.market_name,
+      market_name: marketName,
       city: store.city,
-      price: Number(price),
-      unit: row.unit,
+      price: submittedPrice,
+      unit: submittedUnit,
       quantity_note: "",
       notes: "Quick update from Vendor Hub",
       status: "pending",
@@ -231,12 +253,30 @@ function VendorHub() {
                 </p>
               </div>
               <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
-                {rows.length} listings
+                {isLoading ? "Loading..." : !user?.id || recordsError ? "Unavailable" : `${rows.length} listings`}
               </p>
             </div>
 
             {isLoading ? (
               <div className="h-64 animate-pulse rounded-2xl border border-border bg-secondary/60" />
+            ) : !user?.id ? (
+              <div className="rounded-2xl border border-dashed border-border bg-white px-6 py-16 text-center">
+                <p className="font-medium text-foreground">Vendor account unavailable</p>
+                <p className="mt-1 text-sm text-muted-foreground">Sign in with a vendor account to view your listings.</p>
+              </div>
+            ) : recordsError ? (
+              <div className="rounded-2xl border border-dashed border-border bg-white px-6 py-16 text-center">
+                <p className="font-medium text-foreground">Your listings are unavailable</p>
+                <p className="mt-1 text-sm text-muted-foreground">We couldn't load your submitted price records.</p>
+                <button
+                  type="button"
+                  onClick={() => refetchRecords()}
+                  disabled={recordsFetching}
+                  className="mt-4 rounded-full border border-border px-4 py-2 text-sm font-medium text-foreground disabled:opacity-50"
+                >
+                  {recordsFetching ? "Retrying..." : "Retry"}
+                </button>
+              </div>
             ) : rows.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-border bg-white px-6 py-16 text-center">
                 <span className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-[hsl(var(--pale-sage))] text-primary">
@@ -257,6 +297,19 @@ function VendorHub() {
               <QuickPriceTable rows={rows} onSubmit={handleUpdate} submittingId={submittingId} />
             )}
 
+            {productsError && (
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-white px-4 py-3 text-sm">
+                <p className="text-muted-foreground">Product details are unavailable. Your price records can still be viewed.</p>
+                <button
+                  type="button"
+                  onClick={() => refetchProducts()}
+                  disabled={productsFetching}
+                  className="font-medium text-foreground underline underline-offset-4 disabled:opacity-50"
+                >
+                  {productsFetching ? "Retrying..." : "Retry product details"}
+                </button>
+              </div>
+            )}
             <p className="mt-6 text-xs leading-relaxed text-muted-foreground">
               Updates are saved as new price records marked Pending Review, so the earlier price keeps its own
               date and reliability state.

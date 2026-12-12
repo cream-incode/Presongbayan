@@ -6,7 +6,7 @@ import CompareFilters from "@/components/compare/CompareFilters";
 import ProductResultCard from "@/components/compare/ProductResultCard";
 import ReliabilityLegend from "@/components/compare/ReliabilityLegend";
 import { usePrices, useProducts } from "@/hooks/useCatalog";
-import { cheapest, marketsOf, mostRecent, pricesFor, publicPrices } from "@/lib/catalog";
+import { cheapest, highestComparablePrice, marketsOf, mostRecent, pricesFor, publicPrices } from "@/lib/catalog";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_site/compare/")({
@@ -74,15 +74,22 @@ function ComparePage() {
           const bDate = mostRecent(b.records)?.last_updated ?? "";
           return new Date(bDate).getTime() - new Date(aDate).getTime();
         }
-        const aLow = cheapest(a.records);
-        const bLow = cheapest(b.records);
+        const aPrice =
+          filters.sort === "highest"
+            ? highestComparablePrice(a.records)
+            : cheapest(a.records);
+        const bPrice =
+          filters.sort === "highest"
+            ? highestComparablePrice(b.records)
+            : cheapest(b.records);
 
-        if (!aLow && !bLow) return a.product.name.localeCompare(b.product.name);
-        if (!aLow) return 1;
-        if (!bLow) return -1;
+        if (!aPrice && !bPrice) return a.product.name.localeCompare(b.product.name);
+        if (!aPrice) return 1;
+        if (!bPrice) return -1;
 
-        const difference = Number(aLow.price) - Number(bLow.price);
-        return filters.sort === "highest" ? -difference : difference;
+        return filters.sort === "highest"
+          ? Number(bPrice.price) - Number(aPrice.price)
+          : Number(aPrice.price) - Number(bPrice.price);
       });
   }, [products, visiblePrices, filters]);
 

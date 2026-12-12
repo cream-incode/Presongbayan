@@ -15,14 +15,16 @@ export function AuthError({ children }) {
   );
 }
 
-export function SubmitButton({ busy, busyLabel, children, ...props }) {
+export function SubmitButton({ busy, busyLabel, unavailable = false, unavailableLabel = "Currently unavailable", children, ...props }) {
   return (
-    <Button type="submit" className="h-12 w-full font-medium" disabled={busy} {...props}>
+    <Button type="submit" className="h-12 w-full font-medium" disabled={busy || unavailable} {...props}>
       {busy ? (
         <>
           <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
           {busyLabel}
         </>
+      ) : unavailable ? (
+        unavailableLabel
       ) : (
         children
       )}
@@ -32,15 +34,17 @@ export function SubmitButton({ busy, busyLabel, children, ...props }) {
 
 export function GoogleButton({ returnTo, onError }) {
   void returnTo;
+  void onError;
   return (
     <Button
       type="button"
       variant="outline"
       className="mb-6 h-12 w-full text-sm font-medium"
-      onClick={() => onError("Google sign-in isn't connected yet. Please try again after backend authentication is integrated.")}
+      disabled
+      aria-label="Google sign-in is currently unavailable"
     >
       <GoogleIcon className="mr-2 h-5 w-5" />
-      Continue with Google
+      Google sign-in unavailable
     </Button>
   );
 }

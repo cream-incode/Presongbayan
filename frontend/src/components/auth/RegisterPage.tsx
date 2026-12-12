@@ -31,6 +31,9 @@ export function RegisterPage() {
 
   return (
     <AuthLayout icon={UserPlus} title="Create your account" subtitle="Sign up to get started">
+      <div role="status" className="mb-4 rounded-lg border border-border bg-muted/40 p-3 text-sm text-muted-foreground">
+        Account registration is currently unavailable.
+      </div>
       <GoogleButton returnTo={returnTo} onError={setError} />
       <OrDivider />
       <AuthError>{error}</AuthError>
@@ -62,7 +65,7 @@ export function RegisterPage() {
             </button>
           </div>
         </div>
-        <SubmitButton busy={false} busyLabel="Creating account...">
+        <SubmitButton busy={false} unavailable unavailableLabel="Registration unavailable" busyLabel="Creating account...">
           Create account
         </SubmitButton>
       </form>

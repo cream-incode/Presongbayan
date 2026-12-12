@@ -24,14 +24,30 @@ export default function VendorHistoryRow({ record }) {
   const [confirming, setConfirming] = useState(false);
   const [price, setPrice] = useState(String(record.price));
   const [unit, setUnit] = useState(record.unit ?? "");
+  const canManage = ["pending", "needs_update", "verified"].includes(
+    String(record.status ?? "").toLowerCase()
+  );
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ["prices"] });
+
+  const handleSaveEdit = () => {
+    const nextPrice = Number(price);
+    if (price.trim() === "" || !Number.isFinite(nextPrice) || nextPrice <= 0) {
+      toast.error("Enter a valid price greater than zero");
+      return;
+    }
+    if (!unit.trim()) {
+      toast.error("Enter the price unit");
+      return;
+    }
+    saveEdit.mutate();
+  };
 
   const saveEdit = useMutation({
     mutationFn: () =>
       base44.entities.PriceRecord.update(record.id, {
         price: Number(price),
-        unit,
+        unit: unit.trim(),
         status: "pending",
         last_updated: isoDaysAgo(0),
         submitted_date: isoDaysAgo(0),
@@ -76,6 +92,8 @@ export default function VendorHistoryRow({ record }) {
         </div>
         <ReliabilityBadge status={record.status} />
 
+        {canManage && (
+          <>
         <Dialog open={editing} onOpenChange={setEditing}>
           <DialogTrigger asChild>
             <Button size="icon" variant="outline" className="h-8 w-8 rounded-full" aria-label="Edit price">
@@ -114,14 +132,23 @@ export default function VendorHistoryRow({ record }) {
               <Button variant="outline" className="rounded-full" onClick={() => setEditing(false)}>
                 Cancel
               </Button>
-              <Button className="rounded-full" onClick={() => saveEdit.mutate()} disabled={saveEdit.isPending}>
+              <Button
+                className="rounded-full"
+                onClick={handleSaveEdit}
+                disabled={
+                  saveEdit.isPending ||
+                  price.trim() === "" ||
+                  !Number.isFinite(Number(price)) ||
+                  Number(price) <= 0 ||
+                  !unit.trim()
+                }
+              >
                 {saveEdit.isPending ? "Saving…" : "Save and resubmit"}
               </Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
-
-        {confirming ? (
+          {confirming ? (
           <div className="flex items-center gap-1.5">
             <Button
               size="sm"
@@ -146,6 +173,8 @@ export default function VendorHistoryRow({ record }) {
           >
             <Trash2 className="h-3.5 w-3.5" />
           </Button>
+        )}
+          </>
         )}
       </div>
     </div>

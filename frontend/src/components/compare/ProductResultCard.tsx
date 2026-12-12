@@ -49,7 +49,7 @@ export default function ProductResultCard({ product, records }) {
         </div>
         <div className="text-right">
           <p className="text-[11px] font-medium text-muted-foreground">
-            {records.length} vendor {records.length === 1 ? "price" : "prices"}
+            {records.length} price {records.length === 1 ? "record" : "records"}
           </p>
           {range && range.min !== range.max && (
             <p className="text-[11px] text-muted-foreground">

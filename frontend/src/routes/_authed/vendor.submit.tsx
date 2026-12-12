@@ -42,7 +42,13 @@ function SubmitPricePage() {
 
 function SubmitPriceForm() {
   const { user } = useAuth();
-  const { data: products } = useProducts();
+  const {
+    data: products,
+    isLoading: productsLoading,
+    isError: productsError,
+    isFetching: productsFetching,
+    refetch: refetchProducts,
+  } = useProducts();
   const queryClient = useQueryClient();
   const [submitted, setSubmitted] = useState<{ product_name: string; market_name: string } | null>(null);
   const [form, setForm] = useState({
@@ -75,8 +81,20 @@ function SubmitPriceForm() {
       toast.error("Choose a product first");
       return;
     }
-    if (!Number(form.price)) {
-      toast.error("Enter a price greater than zero");
+    const submittedPrice = Number(form.price);
+    const submittedMarket = form.market.trim();
+    const submittedUnit = (form.unit || product.unit || "").trim();
+
+    if (form.price.trim() === "" || !Number.isFinite(submittedPrice) || submittedPrice <= 0) {
+      toast.error("Enter a valid price greater than zero");
+      return;
+    }
+    if (!submittedMarket) {
+      toast.error("Enter your market");
+      return;
+    }
+    if (!submittedUnit) {
+      toast.error("Enter the price unit");
       return;
     }
     submit.mutate({
@@ -84,10 +102,10 @@ function SubmitPriceForm() {
       product_name: product.name,
       category: product.category,
       vendor_name: user?.business_name || user?.full_name || user?.email || "Vendor",
-      market_name: form.market,
+      market_name: submittedMarket,
       city: form.city,
-      price: Number(form.price),
-      unit: form.unit || product.unit,
+      price: submittedPrice,
+      unit: submittedUnit,
       quantity_note: "",
       notes: form.notes,
       status: "pending",
@@ -139,6 +157,25 @@ function SubmitPriceForm() {
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
                   <Label className="text-xs font-semibold text-muted-foreground">Product</Label>
+                  {productsLoading ? (
+                    <p className="mt-1.5 text-xs text-muted-foreground">Loading products...</p>
+                  ) : productsError ? (
+                    <div className="mt-1.5 flex items-center justify-between gap-3 rounded-xl border border-destructive/20 p-3">
+                      <p className="text-xs text-muted-foreground">Products could not be loaded.</p>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        className="rounded-full"
+                        disabled={productsFetching}
+                        onClick={() => void refetchProducts()}
+                      >
+                        {productsFetching ? "Retrying..." : "Try again"}
+                      </Button>
+                    </div>
+                  ) : !products?.length ? (
+                    <p className="mt-1.5 text-xs text-muted-foreground">No products are currently available.</p>
+                  ) : null}
                   <Select
                     value={form.productId}
                     onValueChange={(value) => {
@@ -146,7 +183,10 @@ function SubmitPriceForm() {
                       setForm((prev) => ({ ...prev, productId: value, unit: next?.unit ?? prev.unit }));
                     }}
                   >
-                    <SelectTrigger className="mt-1.5 h-11 rounded-xl">
+                    <SelectTrigger
+                      className="mt-1.5 h-11 rounded-xl"
+                      disabled={productsLoading || productsError || !products?.length}
+                    >
                       <SelectValue placeholder="Choose a product" />
                     </SelectTrigger>
                     <SelectContent>
@@ -245,7 +285,11 @@ function SubmitPriceForm() {
                   />
                 </div>
 
-                <Button type="submit" className="w-full rounded-full" disabled={submit.isPending}>
+                <Button
+                  type="submit"
+                  className="w-full rounded-full"
+                  disabled={submit.isPending || productsLoading || productsError || !products?.length}
+                >
                   {submit.isPending ? "Submitting…" : "Submit price for review"}
                 </Button>
               </form>

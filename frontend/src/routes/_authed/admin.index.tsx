@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowRight, Users, Store, Clock, BadgeCheck, XCircle, ClipboardList, Layers } from "lucide-react";
+import { ArrowRight, Users, Store, Clock, BadgeCheck, XCircle, ClipboardList, Layers, RefreshCw } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { usePrices } from "@/hooks/useCatalog";
 import { shortDate, peso } from "@/lib/format";
@@ -29,8 +29,8 @@ function AdminDashboardPage() {
 }
 
 function AdminDashboard() {
-  const { data: prices, isLoading: loadingPrices } = usePrices();
-  const { data: users, isLoading: loadingUsers } = useQuery({
+  const { data: prices, isLoading: loadingPrices, isError: pricesError, refetch: refetchPrices, isFetching: fetchingPrices } = usePrices();
+  const { data: users, isLoading: loadingUsers, isError: usersError, refetch: refetchUsers, isFetching: fetchingUsers } = useQuery({
     queryKey: ["users"],
     queryFn: async () => {
       const result: unknown = await base44.entities.User.list();
@@ -38,8 +38,9 @@ function AdminDashboard() {
       if (result && typeof result === "object" && "items" in result && Array.isArray(result.items)) {
         return result.items;
       }
-      return [];
+      throw new Error("The user service returned an unexpected response.");
     },
+    retry: false,
   });
 
   const records = prices ?? [];
@@ -72,48 +73,65 @@ function AdminDashboard() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard
             label="Registered users"
-            value={loadingUsers ? "…" : `${people.length}`}
+            value={loadingUsers ? "Loading..." : usersError ? "Unavailable" : `${people.length}`}
             hint="All accounts on the system"
             icon={Users}
           />
           <StatCard
             label="Customers"
-            value={loadingUsers ? "…" : `${customers}`}
+            value={loadingUsers ? "Loading..." : usersError ? "Unavailable" : `${customers}`}
             hint="Household accounts"
             icon={Layers}
           />
           <StatCard
             label="Vendors"
-            value={loadingUsers ? "…" : `${vendors}`}
+            value={loadingUsers ? "Loading..." : usersError ? "Unavailable" : `${vendors}`}
             hint="Accounts submitting prices"
             icon={Store}
           />
           <StatCard
             label="Price records"
-            value={loadingPrices ? "…" : `${records.length}`}
+            value={loadingPrices ? "Loading..." : pricesError ? "Unavailable" : `${records.length}`}
             hint="Including rejected submissions"
             icon={ClipboardList}
           />
         </div>
 
+        {usersError && (
+          <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-border bg-white px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-muted-foreground">
+              Account statistics are unavailable because the user list could not be loaded.
+            </p>
+            <button
+              type="button"
+              onClick={() => void refetchUsers()}
+              disabled={fetchingUsers}
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-border px-4 py-2 text-xs font-semibold transition hover:bg-muted disabled:opacity-60"
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              {fetchingUsers ? "Retrying..." : "Retry"}
+            </button>
+          </div>
+        )}
+
         <div className="mt-4 grid gap-4 sm:grid-cols-3">
           <StatCard
             label="Pending review"
-            value={loadingPrices ? "…" : `${count("pending")}`}
+            value={loadingPrices ? "Loading..." : pricesError ? "Unavailable" : `${count("pending")}`}
             hint="New submissions waiting"
             icon={Clock}
             accent="text-[#3F5A72]"
           />
           <StatCard
             label="Verified"
-            value={loadingPrices ? "…" : `${count("verified")}`}
+            value={loadingPrices ? "Loading..." : pricesError ? "Unavailable" : `${count("verified")}`}
             hint="Approved and visible to buyers"
             icon={BadgeCheck}
             accent="text-emerald-700"
           />
           <StatCard
             label="Rejected"
-            value={loadingPrices ? "…" : `${count("rejected")}`}
+            value={loadingPrices ? "Loading..." : pricesError ? "Unavailable" : `${count("rejected")}`}
             hint="Not shown as a price"
             icon={XCircle}
             accent="text-[#8E3B31]"
@@ -125,10 +143,29 @@ function AdminDashboard() {
             <div className="flex items-center justify-between border-b border-border px-5 py-3.5">
               <p className="text-sm font-bold">Review queue</p>
               <span className="rounded-full bg-[#EDF2F7] px-2.5 py-1 text-[11px] font-bold text-[#3F5A72]">
-                {queue.length} waiting
+                {loadingPrices ? "Loading..." : pricesError ? "Unavailable" : `${queue.length} waiting`}
               </span>
             </div>
-            {queue.length === 0 ? (
+            {loadingPrices ? (
+              <p className="px-5 py-10 text-center text-sm text-muted-foreground">
+                Loading review submissions...
+              </p>
+            ) : pricesError ? (
+              <div className="px-5 py-8 text-center">
+                <p className="text-sm text-muted-foreground">
+                  Review submissions are unavailable right now. The queue status cannot be confirmed.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => void refetchPrices()}
+                  disabled={fetchingPrices}
+                  className="mt-3 inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-xs font-semibold transition hover:bg-muted disabled:opacity-60"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  {fetchingPrices ? "Retrying..." : "Retry"}
+                </button>
+              </div>
+            ) : queue.length === 0 ? (
               <p className="px-5 py-10 text-center text-sm text-muted-foreground">
                 The queue is clear. Every submission has been reviewed.
               </p>
@@ -139,7 +176,7 @@ function AdminDashboard() {
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold">{record.product_name}</p>
                       <p className="truncate text-[11px] text-muted-foreground">
-                        {record.vendor_name} · {record.market_name}
+                        {record.vendor_name} | {record.market_name}
                       </p>
                     </div>
                     <ReliabilityBadge status={record.status} />
@@ -159,22 +196,44 @@ function AdminDashboard() {
               <p className="text-sm font-bold">Recent activity</p>
             </div>
             <ul className="divide-y divide-border">
-              {recent.length === 0 && (
-                <li className="px-5 py-10 text-center text-sm text-muted-foreground">No activity yet.</li>
-              )}
-              {recent.map((record) => (
-                <li key={record.id} className="flex items-center justify-between gap-3 px-5 py-3">
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium">
-                      {record.vendor_name} submitted {record.product_name}
-                    </p>
-                    <p className="text-[11px] text-muted-foreground">
-                      {peso(record.price)} {record.unit} · {shortDate(record.submitted_date || record.created_date)}
-                    </p>
-                  </div>
-                  <ReliabilityBadge status={record.status} />
+              {loadingPrices ? (
+                <li className="px-5 py-10 text-center text-sm text-muted-foreground">
+                  Loading recent activity...
                 </li>
-              ))}
+              ) : pricesError ? (
+                <li className="px-5 py-8 text-center">
+                  <p className="text-sm text-muted-foreground">
+                    Recent activity is unavailable because price records could not be loaded.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => void refetchPrices()}
+                    disabled={fetchingPrices}
+                    className="mt-3 inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-xs font-semibold transition hover:bg-muted disabled:opacity-60"
+                  >
+                    <RefreshCw className="h-3.5 w-3.5" />
+                    {fetchingPrices ? "Retrying..." : "Retry"}
+                  </button>
+                </li>
+              ) : recent.length === 0 ? (
+                <li className="px-5 py-10 text-center text-sm text-muted-foreground">
+                  No activity yet.
+                </li>
+              ) : (
+                recent.map((record) => (
+                  <li key={record.id} className="flex items-center justify-between gap-3 px-5 py-3">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium">
+                        {record.vendor_name} submitted {record.product_name}
+                      </p>
+                      <p className="text-[11px] text-muted-foreground">
+                        {peso(record.price)} {record.unit} | {shortDate(record.submitted_date || record.created_date)}
+                      </p>
+                    </div>
+                    <ReliabilityBadge status={record.status} />
+                  </li>
+                ))
+              )}
             </ul>
           </div>
         </div>

@@ -150,7 +150,7 @@ function DesktopNavigation({ user, workspaceItems }) {
         </NavigationMenuItem>
 
         <NavigationMenuItem>
-          <NavigationMenuTrigger className="h-10 rounded-full bg-transparent px-4 text-sm font-semibold text-[#252C28] hover:bg-secondary hover:text-[#1C4635] data-[state=open]:bg-secondary data-[state=open]:text-foreground">
+          <NavigationMenuTrigger className="h-10 rounded-full bg-transparent px-4 text-sm font-semibold text-[#252C28] hover:bg-secondary hover:text-[#1C4635] focus:bg-transparent focus:text-[#252C28] focus-visible:ring-2 focus-visible:ring-[#286247]/40 focus-visible:ring-offset-2 data-[state=open]:bg-secondary data-[state=open]:text-foreground">
             <Compass className="mr-2 h-4 w-4" />
             Explore
           </NavigationMenuTrigger>
@@ -236,7 +236,7 @@ export default function SiteHeader() {
               >
                 Sign in
               </Button>
-              <Button asChild size="sm" className="rounded-full px-4">
+              <Button asChild size="sm" className="hidden rounded-full px-4 sm:inline-flex">
                 <Link to="/register">Create account</Link>
               </Button>
             </>

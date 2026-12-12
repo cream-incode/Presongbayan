@@ -30,26 +30,25 @@ function ShoppingListPage() {
   const queryClient = useQueryClient();
   const [budget, setBudget] = useBudget();
 
-  const { data: items, isLoading } = useQuery({ ...myShoppingQuery(userId), enabled: !!userId });
+  const { data: items, isLoading, isError: itemsError, refetch: refetchItems } = useQuery({ ...myShoppingQuery(userId), enabled: !!userId });
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ["shopping"] });
 
   const updateQuantity = useMutation<void, Error, { id: string; quantity: number }>({
     mutationFn: ({ id, quantity }) => base44.entities.ShoppingItem.update(id, { quantity }),
     onSuccess: invalidate,
+    onError: () => toast.error("Could not update your shopping list. Please try again."),
   });
 
   const removeItem = useMutation<void, Error, string>({
     mutationFn: async (id) => { await base44.entities.ShoppingItem.delete(id); },
     onSuccess: invalidate,
+    onError: () => toast.error("Could not update your shopping list. Please try again."),
   });
 
-  const clearList = useMutation<void, Error, Array<{ id: string }>>({
-    mutationFn: async (rows) => { await Promise.all(rows.map((row) => base44.entities.ShoppingItem.delete(row.id))); },
-    onSuccess: () => {
-      invalidate();
-      toast.success("Shopping list cleared");
-    },
+  const clearList = useMutation<number, Error, Array<{ id: string }>>({
+    mutationFn: async (rows) => { const results = await Promise.allSettled(rows.map((row) => base44.entities.ShoppingItem.delete(row.id))); return results.filter((result) => result.status === "rejected").length; },
+    onSuccess: async (failedCount) => { await invalidate(); if (failedCount === 0) toast.success("Shopping list cleared"); else toast.error(`${failedCount} item(s) could not be removed. The list has been refreshed.`); },
   });
 
   const list = items ?? [];
@@ -95,6 +94,12 @@ function ShoppingListPage() {
                   {[0, 1, 2].map((key) => (
                     <div key={key} className="h-16 animate-pulse rounded-xl bg-secondary/70" />
                   ))}
+                </div>
+              ) : itemsError ? (
+                <div className="px-6 py-12 text-center">
+                  <p className="text-sm font-semibold text-foreground">Could not load your shopping list.</p>
+                  <p className="mt-1 text-sm text-muted-foreground">Please check your connection and try again.</p>
+                  <Button variant="outline" className="mt-4 rounded-full" onClick={() => void refetchItems()}>Try again</Button>
                 </div>
               ) : list.length === 0 ? (
                 <div className="px-6 py-16 text-center">

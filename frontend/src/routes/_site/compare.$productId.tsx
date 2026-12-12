@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowUpRight, Info } from "lucide-react";
 import ReliabilityBadge from "@/components/ReliabilityBadge";
 import AddToListButton from "@/components/compare/AddToListButton";
 import { usePrices, useProducts } from "@/hooks/useCatalog";
-import { CATEGORY_LABELS, cheapest, priceGroups, pricesFor, publicPrices } from "@/lib/catalog";
+import { CATEGORY_LABELS, cheapest, isComparablePrice, priceGroups, priceRange, pricesFor, publicPrices, uniqueVendorCount } from "@/lib/catalog";
 import { peso, shortDate } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 
@@ -41,6 +41,8 @@ function ProductDetailPage() {
   const records = product ? pricesFor(publicPrices(prices ?? []), product.id) : [];
   const low = cheapest(records);
   const groups = priceGroups(records);
+  const range = priceRange(records);
+  const vendorCount = uniqueVendorCount(records);
 
   const loading = loadingProducts || loadingPrices;
   const queryError = productsError || pricesError;
@@ -140,14 +142,14 @@ function ProductDetailPage() {
             <div className="rounded-xl bg-[hsl(var(--ivory))] p-3">
               <dt className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">Range</dt>
               <dd className="mt-1 text-sm font-semibold">
-                {low ? peso(low.price) : groups.length > 1 ? "Compare by unit" : "Unavailable"}
+                {range ? `${peso(range.min)} - ${peso(range.max)}` : groups.length > 1 ? "Compare by unit" : "Unavailable"}
               </dd>
             </div>
             <div className="rounded-xl bg-[hsl(var(--ivory))] p-3">
               <dt className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
                 Vendors
               </dt>
-              <dd className="mt-1 text-sm font-semibold">{records.length}</dd>
+              <dd className="mt-1 text-sm font-semibold">{vendorCount}</dd>
             </div>
           </dl>
         </div>
@@ -209,15 +211,15 @@ function ProductDetailPage() {
                         </p>
                       </td>
                       <td className="px-5 py-4">
-                        <p className="font-heading text-base font-extrabold text-primary">{peso(record.price)}</p>
+                        <p className="font-heading text-base font-extrabold text-primary">{isComparablePrice(record) ? peso(record.price) : "Price unavailable"}</p>
                       </td>
-                      <td className="px-5 py-4 text-muted-foreground">{record.unit}</td>
+                      <td className="px-5 py-4 text-muted-foreground">{record.unit || "Unit not stated"}</td>
                       <td className="px-5 py-4 text-muted-foreground">{shortDate(record.last_updated)}</td>
                       <td className="px-5 py-4">
                         <ReliabilityBadge status={record.status} lastUpdated={record.last_updated} />
                       </td>
                       <td className="px-5 py-4 text-right">
-                        <AddToListButton product={product} record={record} />
+                        {isComparablePrice(record) ? <AddToListButton product={product} record={record} /> : <span className="text-xs text-muted-foreground">Not comparable</span>}
                       </td>
                     </tr>
                   ))}
@@ -234,8 +236,8 @@ function ProductDetailPage() {
                       <p className="text-xs text-muted-foreground">{record.market_name}</p>
                     </div>
                     <div className="text-right">
-                      <p className="font-heading text-base font-extrabold text-primary">{peso(record.price)}</p>
-                      <p className="text-[11px] text-muted-foreground">{record.unit}</p>
+                      <p className="font-heading text-base font-extrabold text-primary">{isComparablePrice(record) ? peso(record.price) : "Price unavailable"}</p>
+                      <p className="text-[11px] text-muted-foreground">{record.unit || "Unit not stated"}</p>
                     </div>
                   </div>
                   <div className="mt-3 flex items-center justify-between gap-2">
@@ -245,7 +247,7 @@ function ProductDetailPage() {
                         Updated {shortDate(record.last_updated)}
                       </span>
                     </div>
-                    <AddToListButton product={product} record={record} />
+                    {isComparablePrice(record) ? <AddToListButton product={product} record={record} /> : <span className="text-xs text-muted-foreground">Not comparable</span>}
                   </div>
                 </div>
               ))}

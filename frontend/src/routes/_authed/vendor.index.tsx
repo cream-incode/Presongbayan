@@ -30,7 +30,16 @@ function VendorDashboardPage() {
 
 function VendorDashboard() {
   const { user } = useAuth();
-  const { data: records, isLoading } = useQuery(myPricesQuery(user?.id));
+  const {
+    data: records,
+    isLoading,
+    isError,
+    isFetching,
+    refetch,
+  } = useQuery({
+    ...myPricesQuery(user?.id ?? ""),
+    enabled: Boolean(user?.id),
+  });
 
   const list = records ?? [];
   const count = (status) => list.filter((record) => record.status === status).length;
@@ -70,27 +79,27 @@ function VendorDashboard() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard
             label="Submissions"
-            value={`${list.length}`}
+            value={isLoading ? "Loading..." : !user?.id || isError ? "Unavailable" : `${list.length}`}
             hint="All prices you have submitted"
             icon={ClipboardList}
           />
           <StatCard
             label="Pending review"
-            value={`${count("pending")}`}
+            value={isLoading ? "Loading..." : !user?.id || isError ? "Unavailable" : `${count("pending")}`}
             hint="Waiting for an administrator"
             icon={Clock}
             accent="text-[#3F5A72]"
           />
           <StatCard
             label="Verified"
-            value={`${count("verified")}`}
+            value={isLoading ? "Loading..." : !user?.id || isError ? "Unavailable" : `${count("verified")}`}
             hint="Approved and visible to buyers"
             icon={BadgeCheck}
             accent="text-emerald-700"
           />
           <StatCard
             label="Needs update"
-            value={`${count("needs_update")}`}
+            value={isLoading ? "Loading..." : !user?.id || isError ? "Unavailable" : `${count("needs_update")}`}
             hint="Corrections requested by a reviewer"
             icon={RefreshCw}
             accent="text-[#855A18]"
@@ -127,6 +136,28 @@ function VendorDashboard() {
               {[0, 1, 2].map((key) => (
                 <div key={key} className="h-14 animate-pulse rounded-xl bg-secondary/70" />
               ))}
+            </div>
+          ) : !user?.id ? (
+            <div className="px-6 py-14 text-center">
+              <p className="text-sm font-semibold">Vendor account unavailable</p>
+              <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">
+                Sign in with your vendor account to view your price submissions.
+              </p>
+            </div>
+          ) : isError ? (
+            <div className="px-6 py-14 text-center">
+              <p className="text-sm font-semibold">Submissions unavailable</p>
+              <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">
+                We couldn't load your price submissions. Please try again.
+              </p>
+              <button
+                type="button"
+                onClick={() => refetch()}
+                disabled={isFetching}
+                className="mt-5 rounded-full border border-border px-5 py-2.5 text-sm font-semibold text-primary transition hover:bg-[hsl(var(--pale-sage))] disabled:opacity-60"
+              >
+                {isFetching ? "Retrying..." : "Retry"}
+              </button>
             </div>
           ) : list.length === 0 ? (
             <div className="px-6 py-14 text-center">

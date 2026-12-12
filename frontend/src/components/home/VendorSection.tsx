@@ -6,12 +6,12 @@ const flow = [
   {
     icon: ClipboardCheck,
     title: "Submit with proof of context",
-    body: "Vendor, market, product, unit and price — submitted with a date so the record can be judged.",
+    body: "Vendor, market, product, unit and price — submitted with a date to give each record clear context.",
   },
   {
     icon: History,
     title: "Reviewed, not assumed",
-    body: "Every submission lands in a review queue. A reviewer approves it, rejects it, or asks for a correction.",
+    body: "Price submissions are intended to undergo review before their reliability is established.",
   },
   {
     icon: MessageSquareWarning,
@@ -38,8 +38,7 @@ export default function VendorSection() {
               Put your stall on record.
             </h2>
             <p className="mt-4 max-w-md text-[15px] leading-relaxed text-white/65">
-              Vendors keep their own prices current. Transparency works both ways: buyers see who submitted a
-              price and when, and vendors get a fair, documented listing instead of a rumour.
+              The platform is designed to support transparent price records, helping buyers see who submitted a price and when.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link

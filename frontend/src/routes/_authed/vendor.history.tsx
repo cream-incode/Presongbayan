@@ -29,7 +29,16 @@ function VendorHistoryPage() {
 
 function VendorHistory() {
   const { user } = useAuth();
-  const { data: records, isLoading } = useQuery(myPricesQuery(user?.id));
+  const {
+    data: records,
+    isLoading,
+    isError,
+    refetch,
+    isFetching,
+  } = useQuery({
+    ...myPricesQuery(user?.id ?? ""),
+    enabled: Boolean(user?.id),
+  });
   const list = records ?? [];
 
   const byStatus = (status) => list.filter((record) => record.status === status).length;
@@ -67,11 +76,35 @@ function VendorHistory() {
         </div>
 
         <div className="rounded-2xl border border-border bg-white">
-          {isLoading ? (
+          {!user?.id ? (
+            <div className="px-6 py-16 text-center">
+              <h2 className="text-lg font-bold">Vendor account unavailable</h2>
+              <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">
+                We could not identify your vendor account. Please sign in again before viewing your submission history.
+              </p>
+              <Button asChild className="mt-6 rounded-full">
+                <Link to="/login">Sign in</Link>
+              </Button>
+            </div>
+          ) : isLoading ? (
             <div className="space-y-3 p-5">
               {[0, 1, 2, 3].map((key) => (
                 <div key={key} className="h-16 animate-pulse rounded-xl bg-secondary/70" />
               ))}
+            </div>
+          ) : isError ? (
+            <div className="px-6 py-16 text-center">
+              <h2 className="text-lg font-bold">Unable to load submission history</h2>
+              <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">
+                Your submissions could not be retrieved. Your existing records have not been changed.
+              </p>
+              <Button
+                className="mt-6 rounded-full"
+                onClick={() => void refetch()}
+                disabled={isFetching}
+              >
+                {isFetching ? "Retrying..." : "Try again"}
+              </Button>
             </div>
           ) : list.length === 0 ? (
             <div className="px-6 py-16 text-center">

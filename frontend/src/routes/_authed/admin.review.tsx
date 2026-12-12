@@ -34,7 +34,7 @@ function AdminReviewPage() {
 
 function AdminReview() {
   const { user } = useAuth();
-  const { data: prices, isLoading } = usePrices();
+  const { data: prices, isLoading, isError, refetch } = usePrices();
   const queryClient = useQueryClient();
   const [selectedId, setSelectedId] = useState(null);
   const [note, setNote] = useState("");
@@ -86,12 +86,23 @@ function AdminReview() {
         title="Price review"
         description="Check the product, the unit and the market before approving. Verified prices are the only ones buyers are told to trust."
         actions={
-          <Link
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
             to="/admin"
             className="inline-flex items-center gap-2 rounded-full border border-border bg-white px-5 py-2.5 text-sm font-semibold text-primary transition hover:border-emerald-700/30"
           >
             Back to dashboard
           </Link>
+            <button
+              type="button"
+              onClick={() => void refetch()}
+              disabled={isLoading}
+              className="inline-flex items-center gap-2 rounded-full border border-border bg-white px-5 py-2.5 text-sm font-semibold text-primary transition hover:border-emerald-700/30 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <RefreshCw className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`} />
+              Refresh
+            </button>
+          </div>
         }
       />
 
@@ -100,6 +111,19 @@ function AdminReview() {
           <div className="grid gap-4 lg:grid-cols-[20rem_1fr]">
             <div className="h-80 animate-pulse rounded-2xl bg-secondary/70" />
             <div className="h-80 animate-pulse rounded-2xl bg-secondary/50" />
+          </div>
+        ) : isError ? (
+          <div className="rounded-2xl border border-[#EFD3CE] bg-white px-6 py-16 text-center">
+            <span className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-[#FBEDEA] text-[#8E3B31]">
+              <RefreshCw className="h-5 w-5" />
+            </span>
+            <h2 className="mt-5 text-lg font-bold">Could not load price submissions</h2>
+            <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
+              The review queue could not be retrieved. Its current status is unknown; please try again.
+            </p>
+            <Button className="mt-6 rounded-full" onClick={() => void refetch()}>
+              <RefreshCw className="mr-2 h-4 w-4" /> Try again
+            </Button>
           </div>
         ) : queue.length === 0 ? (
           <div className="rounded-2xl border border-border bg-white px-6 py-16 text-center">
@@ -202,7 +226,7 @@ function AdminReview() {
                   <Button
                     className="rounded-full"
                     onClick={() => review.mutate({ status: "verified" })}
-                    disabled={review.isPending}
+                    disabled={review.isPending || !selected}
                   >
                     <BadgeCheck className="mr-1.5 h-4 w-4" /> Approve &amp; verify
                   </Button>
@@ -210,7 +234,7 @@ function AdminReview() {
                     variant="outline"
                     className="rounded-full border-[#F0DCB8] text-[#855A18] hover:bg-[#FBF3E4]"
                     onClick={() => review.mutate({ status: "needs_update" })}
-                    disabled={review.isPending}
+                    disabled={review.isPending || !selected}
                   >
                     <RefreshCw className="mr-1.5 h-4 w-4" /> Request correction
                   </Button>
@@ -218,7 +242,7 @@ function AdminReview() {
                     variant="outline"
                     className="rounded-full border-[#EFD3CE] text-[#8E3B31] hover:bg-[#FBEDEA]"
                     onClick={() => review.mutate({ status: "rejected" })}
-                    disabled={review.isPending}
+                    disabled={review.isPending || !selected}
                   >
                     <CircleSlash className="mr-1.5 h-4 w-4" /> Reject
                   </Button>

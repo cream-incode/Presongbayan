@@ -29,6 +29,9 @@ export function LoginPage() {
 
   return (
     <AuthLayout icon={LogIn} title="Welcome back" subtitle="Log in to your account">
+      <div role="status" className="mb-4 rounded-lg border border-border bg-muted/40 p-3 text-sm text-muted-foreground">
+        Account sign-in is currently unavailable.
+      </div>
       <GoogleButton returnTo={returnTo} onError={setError} />
       <OrDivider />
       <AuthError>{error}</AuthError>
@@ -55,7 +58,7 @@ export function LoginPage() {
             </button>
           </div>
         </div>
-        <SubmitButton busy={busy} busyLabel="Logging in...">
+        <SubmitButton busy={busy} unavailable unavailableLabel="Sign-in unavailable" busyLabel="Logging in...">
           Log in
         </SubmitButton>
       </form>

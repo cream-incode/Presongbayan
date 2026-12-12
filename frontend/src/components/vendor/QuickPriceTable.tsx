@@ -13,6 +13,8 @@ export default function QuickPriceTable({ rows = [], onSubmit, submittingId }) {
   const [draft, setDraft] = useState({});
 
   const valueFor = (row) => draft[row.product_id] ?? row.last_price ?? "";
+  const isValidPrice = (value) =>
+    String(value).trim() !== "" && Number.isFinite(Number(value)) && Number(value) > 0;
 
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-white">
@@ -49,8 +51,10 @@ export default function QuickPriceTable({ rows = [], onSubmit, submittingId }) {
               <span className="text-xs text-muted-foreground">₱</span>
               <Input
                 type="number"
-                min="0"
+                min="0.01"
                 step="0.25"
+                required
+                aria-invalid={!isValidPrice(valueFor(row))}
                 value={valueFor(row)}
                 onChange={(event) => setDraft((prev) => ({ ...prev, [row.product_id]: event.target.value }))}
                 className="h-9 rounded-lg text-sm"
@@ -62,7 +66,11 @@ export default function QuickPriceTable({ rows = [], onSubmit, submittingId }) {
               <Button
                 size="sm"
                 className="rounded-full"
-                disabled={submittingId === row.product_id}
+                disabled={
+                  submittingId === row.product_id ||
+                  !isValidPrice(valueFor(row)) ||
+                  !String(row.unit ?? "").trim()
+                }
                 onClick={() => onSubmit(row, Number(valueFor(row)))}
               >
                 <Save className="mr-1 h-3.5 w-3.5" />

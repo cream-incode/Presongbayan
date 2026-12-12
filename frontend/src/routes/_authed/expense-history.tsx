@@ -24,12 +24,19 @@ export const Route = createFileRoute("/_authed/expense-history")({
 });
 
 function lineTotal(item) {
-  return Number(item.unit_price || 0) * Number(item.quantity || 0);
+  const unitPrice = Number(item.unit_price);
+  const quantity = Number(item.quantity);
+  if (!Number.isFinite(unitPrice) || unitPrice < 0 || !Number.isFinite(quantity) || quantity <= 0) return 0;
+  return unitPrice * quantity;
 }
 
 function ExpenseHistoryPage() {
   const { user } = useAuth();
-  const { data: items = [], isLoading } = useQuery(myShoppingQuery(user?.id));
+  const userId = user?.id;
+  const { data: items = [], isLoading, isError, refetch } = useQuery({
+    ...myShoppingQuery(userId ?? ""),
+    enabled: Boolean(userId),
+  });
 
   const trips = useMemo(() => {
     const buckets = new Map();
@@ -99,6 +106,17 @@ function ExpenseHistoryPage() {
 
         {isLoading ? (
           <div className="mt-6 h-80 animate-pulse rounded-2xl border border-border bg-secondary/60" />
+        ) : !userId ? (
+          <div className="mt-6 rounded-2xl border border-border bg-white px-6 py-12 text-center">
+            <h2 className="text-base font-bold">Account information unavailable</h2>
+            <p className="mt-2 text-sm text-muted-foreground">Please sign in again to view your spending history.</p>
+          </div>
+        ) : isError ? (
+          <div className="mt-6 rounded-2xl border border-border bg-white px-6 py-12 text-center">
+            <h2 className="text-base font-bold">Could not load spending history.</h2>
+            <p className="mt-2 text-sm text-muted-foreground">Check your connection and try again.</p>
+            <button type="button" className="mt-4 inline-flex items-center rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground" onClick={() => void refetch()}>Try again</button>
+          </div>
         ) : trips.length === 0 ? (
           <div className="mt-6 rounded-2xl border border-dashed border-border bg-white px-6 py-16 text-center">
             <span className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-[hsl(var(--pale-sage))] text-primary">
