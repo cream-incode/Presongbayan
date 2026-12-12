@@ -11,6 +11,7 @@ import priceUpdateRoutes from "./routes/priceUpdate.routes"; // the vendor and a
 import submissionRoutes from "./routes/submission.routes"; // the admin's combined review queue.
 import mealPlanRoutes from "./routes/mealPlan.routes";
 import shoppingItemRoutes from "./routes/shoppingItem.routes";
+import passwordResetRouter from "./routes/passwordReset.js";
 
 dotenv.config();
 const app = express();
@@ -39,6 +40,8 @@ app.use("/api/price-updates", priceUpdateRoutes); // vendor and admin price endp
 app.use("/api/admin/submissions", submissionRoutes); // admin only.
 app.use("/api/meal-plans", mealPlanRoutes);
 app.use("/api/shopping-items", shoppingItemRoutes);
+app.use(express.json()); // must come before the routes
+app.use("/api/auth", passwordResetRouter);
 app.get("/api/health", async (_req, res) => {
 	const [rows] = await db.query("SELECT 1 AS ok");
 	res.json({ status: "running", db: rows });

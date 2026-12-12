@@ -1,15 +1,14 @@
 import { ArrowLeft, Mail } from "lucide-react";
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { base44 } from "@/api/base44Client";
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import { AuthLink, SubmitButton } from "@/components/auth/parts";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { safeReturnTo } from "@/lib/authReturnTo";
 
-// The /forgot-password page. Always ends in the generic "if an account exists"
-// message: the API does not reveal whether the email is registered, and neither should the UI.
+// Always ends in the generic "if an account exists" message: the API does not
+// reveal whether the email is registered, and neither should the UI.
 export function ForgotPasswordPage() {
 	const returnTo = safeReturnTo();
 	const [email, setEmail] = useState("");
@@ -20,7 +19,11 @@ export function ForgotPasswordPage() {
 		e.preventDefault();
 		setBusy(true);
 		try {
-			await base44.auth.resetPasswordRequest(email);
+			await fetch("/api/auth/forgot-password", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ email }),
+			});
 		} catch {
 			// Same outcome either way.
 		} finally {

@@ -117,3 +117,16 @@ INSERT IGNORE INTO product_category (category_name) VALUES -- IGNORE skips a nam
   ('Poultry'), -- in case you never had the eggs row.
   ('Pantry & condiments'), -- the chip that had no matching category.
   ('Vegetables'); -- already in the seeds, so this is skipped. it's only here in case it was deleted.
+
+USE presyongbayan;
+
+CREATE TABLE IF NOT EXISTS password_reset (
+  id           INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  account_type ENUM('admin', 'vendor', 'customer') NOT NULL, -- which table the account lives in
+  account_id   INT UNSIGNED NOT NULL,                        -- id inside that table
+  token_hash   CHAR(64) NOT NULL UNIQUE,                     -- sha256 of the emailed token, never the token itself
+  expires_at   DATETIME NOT NULL,
+  used_at      DATETIME NULL DEFAULT NULL,                   -- set once the link is used, so it works only once
+  created_at   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_reset_account (account_type, account_id)
+) ENGINE=InnoDB;
