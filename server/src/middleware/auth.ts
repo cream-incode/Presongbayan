@@ -1,30 +1,43 @@
-import { Request, Response, NextFunction } from "express"; // types for a middleware function. next is what passes the request along.
-import jwt from "jsonwebtoken"; // used to verify the token the frontend sends.
+import { Request, Response, NextFunction } from "express";
+import jwt from "jsonwebtoken";
+import type { RowDataPacket } from "mysql2";
+import { db } from "../config/db"; // needed for the suspended check
 
-// protects a route. pass the roles that are allowed, e.g. requireAuth("vendor", "admin").
 export const requireAuth =
 	(...allowed: string[]) =>
-	(req: Request, res: Response, next: NextFunction) => {
-		const header = req.headers.authorization; // the frontend sends "Bearer <token>" here.
-		const token = header?.startsWith("Bearer ") ? header.slice(7) : null; // cut off "Bearer " to get just the token. null if the header is missing.
-
-		if (!token) return res.status(401).json({ message: "No token provided." }); // not logged in.
+	async (req: Request, res: Response, next: NextFunction) => {
+		// async now because we hit the db
+		const header = req.headers.authorization;
+		const token = header?.startsWith("Bearer ") ? header.slice(7) : null;
+		if (!token) return res.status(401).json({ message: "No token provided." });
 
 		try {
-			// jwt.verify throws if the token is fake or expired.
 			const payload = jwt.verify(token, process.env.JWT_SECRET as string) as {
 				id: number;
 				role: string;
-			}; // checks the signature and gives back what we put in it.
+			};
 			if (allowed.length && !allowed.includes(payload.role)) {
-				// if we listed roles, the user's role has to be one of them.
 				return res
 					.status(403)
-					.json({ message: "You don't have access to this." }); // logged in but the wrong role.
+					.json({ message: "You don't have access to this." });
 			}
-			(req as any).user = payload; // attach the user to the request so the route handlers can use req.user.
-			next(); // all good, move on to the actual route.
+
+			// admins have no account_status column, so only check vendor and customer
+			if (payload.role === "vendor" || payload.role === "customer") {
+				const [rows] = await db.query<RowDataPacket[]>(
+					`SELECT account_status FROM ${payload.role} WHERE id = ?`, // role comes from our own signed token, not user input
+					[payload.id],
+				);
+				if (!rows[0] || rows[0].account_status === "suspended") {
+					return res
+						.status(403)
+						.json({ message: "This account is suspended." });
+				}
+			}
+
+			(req as any).user = payload;
+			next();
 		} catch {
-			return res.status(401).json({ message: "Invalid or expired token." }); // bad token.
+			return res.status(401).json({ message: "Invalid or expired token." });
 		}
 	};
