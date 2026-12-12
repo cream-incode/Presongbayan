@@ -62,16 +62,7 @@ export function LoginPage() {
 					</div>
 				</div>
 				<div className="space-y-2">
-					<div className="flex items-center justify-between">
-						<Label htmlFor="login-password">Password</Label>
-						<AuthLink
-							to="/forgot-password"
-							returnTo="/"
-							className="text-xs text-primary hover:underline"
-						>
-							Forgot password?
-						</AuthLink>
-					</div>
+					<Label htmlFor="login-password">Password</Label>
 					<div className="relative">
 						<Lock
 							className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
@@ -100,6 +91,15 @@ export function LoginPage() {
 								<Eye className="h-4 w-4" />
 							)}
 						</button>
+					</div>
+					<div className="flex justify-end">
+						<AuthLink
+							to="/forgot-password"
+							returnTo="/"
+							className="text-xs text-primary hover:underline"
+						>
+							Forgot password?
+						</AuthLink>
 					</div>
 				</div>
 				<SubmitButton busy={busy} busyLabel="Logging in...">
